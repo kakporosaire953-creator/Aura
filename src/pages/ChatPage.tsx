@@ -26,6 +26,7 @@ import { Icone } from '../components/ui/Icone';
 import { Sources } from '../components/ui/Sources';
 import { Capture } from '../components/ui/Capture';
 import { captureDisponible, capturePossible, ecranDisponible } from '../app/capture';
+import { causeRefusMedia, messageRefus, microAccessible } from '../app/acces';
 
 /**
  * Assistant — conversations persistées côté serveur (API v1), réponses
@@ -179,6 +180,8 @@ export const ChatPage: React.FC = () => {
   // Ce que le navigateur entend, en direct : la preuve visible que le micro
   // fonctionne, avant même que la phrase soit envoyée.
   const [voixPartiel, setVoixPartiel] = useState('');
+  // Un seul nouvel essai après un refus, pour ne pas harceler le navigateur.
+  const reessaiRefusRef = useRef(false);
   const { pieces, erreur: erreurPieces, ajouter, ajouterData, retirer, vider } =
     usePiecesJointes();
   // Capture caméra / écran : panneau fermé par défaut, image conservée par
@@ -257,7 +260,23 @@ export const ChatPage: React.FC = () => {
           setVoixMessage(message);
         };
         if (code === 'not-allowed' || code === 'service-not-allowed') {
-          arret(t.ws.modeVocalRefus);
+          // Le message affiché ne doit pas accuser l'utilisateur : on
+          // demande au navigateur *pourquoi* il refuse, puis on le dit.
+          void (async () => {
+            const cause = await causeRefusMedia('microphone');
+            // Micro réellement disponible ? Alors seule la dictée a été
+            // refusée : un second essai, une seule fois, a une chance.
+            if (cause === 'inconnue' && !reessaiRefusRef.current) {
+              if (await microAccessible()) {
+                reessaiRefusRef.current = true;
+                modeVocalRef.current = true;
+                lancerEcouteRef.current();
+                return;
+              }
+            }
+            arret(messageRefus(cause, t.ws));
+          })();
+          return;
         } else if (code === 'audio-capture') {
           arret(t.ws.modeVocalMicro);
         } else if (code === 'network') {
@@ -323,6 +342,7 @@ export const ChatPage: React.FC = () => {
     lecteurRef.current = lecteur;
     modeVocalRef.current = true;
     silencesRef.current = 0;
+    reessaiRefusRef.current = false;
     setModeVocal(true);
     setVoixMessage(null);
     setVoixPartiel('');

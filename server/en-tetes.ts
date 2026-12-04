@@ -40,7 +40,11 @@ export function enTetesDocument(): Record<string, string> {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+    // `camera=()` et `microphone=()` fermaient ces deux périphériques pour
+    // tout le document : le navigateur répondait « refusé » même quand
+    // l'utilisateur avait accordé la permission. `(self)` les ouvre à AURA
+    // seule, jamais à un site tiers.
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=()',
     'Cross-Origin-Opener-Policy': 'same-origin',
   };
 }

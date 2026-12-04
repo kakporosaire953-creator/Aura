@@ -616,6 +616,11 @@ export interface Content {
     modeVocalReseau: string;
     modeVocalMicro: string;
     modeVocalPret: string;
+    refusApplication: string;
+    refusCadre: string;
+    refusContexte: string;
+    refusReglages: string;
+    refusInconnu: string;
     modeVocalIndisponible: string;
     captureTitre: string;
     captureCamera: string;
@@ -1626,6 +1631,16 @@ const contentFr: Content = {
       'La reconnaissance vocale du navigateur n’a pas joint son service. Vérifiez la connexion, puis réessayez.',
     modeVocalMicro: 'Aucun micro n’a été trouvé sur cet appareil.',
     modeVocalPret: 'Mode vocal activé. Je vous écoute.',
+    refusApplication:
+      'Ce lien est ouvert dans le navigateur intégré d’une application, qui bloque le micro et la caméra. Ouvrez-le dans Chrome (menu ⋯, puis « Ouvrir dans Chrome »).',
+    refusCadre:
+      'AURA est affichée dans une fenêtre intégrée, où le navigateur bloque micro et caméra. Ouvrez l’adresse directement dans Chrome.',
+    refusContexte:
+      'Le micro et la caméra exigent une adresse sécurisée (https). Ouvrez AURA depuis son adresse habituelle.',
+    refusReglages:
+      'Ce site est bloqué dans les réglages du navigateur. Débloquez le micro (cadenas à gauche de l’adresse), puis rechargez la page.',
+    refusInconnu:
+      'Le navigateur a refusé l’accès alors que l’autorisation semble accordée. Essayez Chrome à jour, ou un autre navigateur.',
     captureTitre: 'Prendre une image',
     captureCamera: 'Caméra',
     captureEcran: 'Écran',
@@ -2574,6 +2589,16 @@ const contentEn: Content = {
       'The browser’s speech service could not be reached. Check the connection, then try again.',
     modeVocalMicro: 'No microphone was found on this device.',
     modeVocalPret: 'Voice mode on. I’m listening.',
+    refusApplication:
+      'This link is open in an app’s built-in browser, which blocks the microphone and camera. Open it in Chrome (⋯ menu, then “Open in Chrome”).',
+    refusCadre:
+      'AURA is shown in an embedded frame, where the browser blocks microphone and camera. Open the address directly in Chrome.',
+    refusContexte:
+      'Microphone and camera require a secure address (https). Open AURA from its usual address.',
+    refusReglages:
+      'This site is blocked in the browser settings. Unblock the microphone (padlock next to the address), then reload.',
+    refusInconnu:
+      'The browser refused access even though permission seems granted. Try an up-to-date Chrome, or another browser.',
     captureTitre: 'Take a picture',
     captureCamera: 'Camera',
     captureEcran: 'Screen',

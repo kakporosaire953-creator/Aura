@@ -433,7 +433,14 @@ describe('Sessions et erreurs distinctes', () => {
     assert.match(csp, /object-src 'none'/);
     assert.match(csp, /connect-src 'self' https:\/\/lottie\.host/);
     assert.ok(enTetes['X-Frame-Options']);
-    assert.ok(enTetes['Permissions-Policy']);
+    // Micro et caméra doivent rester ouverts à AURA elle-même : fermés, le
+    // navigateur refuse l'accès même si l'utilisateur a accordé la
+    // permission (régression constatée en production).
+    assert.match(enTetes['Permissions-Policy'], /microphone=\(self\)/);
+    assert.match(enTetes['Permissions-Policy'], /camera=\(self\)/);
+    // Ce qui n'est pas utilisé reste fermé.
+    assert.match(enTetes['Permissions-Policy'], /geolocation=\(\)/);
+    assert.match(enTetes['Permissions-Policy'], /payment=\(\)/);
     // HSTS seulement là où le HTTPS est réel (Vercel), jamais en local.
     assert.equal(Object.keys(enTetesHsts()).length, 0);
   });

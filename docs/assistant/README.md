@@ -265,6 +265,11 @@ Analyse, verdicts, coûts. **Livré avec ce fichier.**
 - **Phrase d'accueil** au démarrage (« Mode vocal activé. Je vous écoute. ») :
   elle prouve que le son sort, et libère la synthèse sur les navigateurs qui
   l'exigent.
+- **En-tête `Permissions-Policy` corrigé** : il valait `microphone=()` et
+  `camera=()`, ce qui fermait les deux périphériques pour tout le document.
+  Le navigateur répondait « refusé » même quand la permission était accordée
+  — c'était la cause réelle du blocage en production. Il vaut désormais
+  `microphone=(self), camera=(self)` : AURA seule, jamais un site tiers.
 - **Pannes distinguées** : micro refusé, micro absent, service vocal
   injoignable, silence — quatre messages différents au lieu d'un seul.
 - **Zéro secret, zéro coût, aucune donnée audio chez AURA** : le navigateur
