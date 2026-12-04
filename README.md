@@ -549,16 +549,21 @@ procédure d'exploitation : `docs/savoir/README.md`.
 
 - Logo officiel : `public/assets/` — **le fichier n'est jamais retouché**
   (ni redessiné, ni recoloré, ni déformé). L'interface l'atténue seulement à
-  l'affichage (`saturate(0.8) brightness(0.92)`), sans halo doré.
-- Le logo porte trois teintes ; l'interface n'en reprend **qu'une**.
-  - encre `#131B16`, papier `#F8F7F1`, accent vert `#2F6B4B`
-  - laiton `#7F6529` (filets, numéros), terre cuite `#96513A` (alertes)
-  - les anciens noms (`--lime`, `--or`, `--feu`) existent encore mais pointent
-    vers ces valeurs éteintes : aucun composant n'a été cassé.
+  l'affichage (`saturate(0.7) brightness(0.88) contrast(0.9)`) : luminosité
+  et contraste baissés, sans halo doré.
+- **Deux couleurs, pas trois.** Le vert du logo redevient secondaire ;
+  l'orange, présent dans la marque, redevient l'accent principal.
+  - encre `#131B16`, papier `#F8F7F1` (neutres)
+  - **orange `#A8541F`** — accent principal, 4,95:1 sur papier ;
+    `#8C4418` au survol, `#D98A5C` sur les fonds sombres (6,93:1)
+  - vert `#2F6B4B` — accent secondaire (5,88:1), jamais sur une grande surface
+  - les anciens noms (`--lime`, `--or`, `--feu`, `--feu-profond`) restent
+    déclarés mais aliasent l'orange ou le vert : aucun composant cassé.
 - Typographie : Fraunces (titres, axes SOFT/WONK réduits) + Manrope (textes).
 - Direction artistique : **revue imprimée** — filets d'un pixel, petits
-  rayons, ombres remplacées par des traits, un seul accent. Les dégradés
-  arc-en-ciel, les titres en dégradé et les bandeaux défilants ont été
-  retirés (`tests/design.test.ts` verrouille ce retour en arrière).
+  rayons, ombres remplacées par des traits, deux accents et aucune couleur
+  dominante. Les dégradés arc-en-ciel, les titres en dégradé, les bandeaux
+  défilants, les filets devant les sur-titres et l'indicateur « Défiler »
+  ont été retirés (`tests/design.test.ts` verrouille ce retour en arrière).
 - Contrastes vérifiés (WCAG AA) par test, thème clair **et** sombre.
 - Responsive exigé de **320 px à 1600 px** (couvert par `tests/responsive.test.ts`).

@@ -63,7 +63,7 @@ export const AuraLogo: React.FC<AuraLogoProps> = ({
             display: 'block',
             // Le fichier officiel n'est pas retouché : c'est l'affichage qui
             // est éteint (moins de brillance, couleurs légèrement sourdes).
-            filter: 'saturate(0.8) brightness(0.92)',
+            filter: 'saturate(0.7) brightness(0.88) contrast(0.9)',
           }}
         />
       </span>

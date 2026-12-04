@@ -22,11 +22,13 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const IMAGES_GALERIE = [imgTelephones, imgPhoto, imgChef, imgFintech, imgVoyage, imgFestival];
 
+/* Deux familles seulement : l'orange (accent principal) et le vert du logo
+   (accent secondaire). Les cadres alternent les deux. */
 const COULEURS_MOTIF: [string, string][] = [
+  ['#D98A5C', '#8C4418'],
   ['#7F9C88', '#1F4A34'],
-  ['#C4B184', '#A98B3F'],
-  ['#96513A', '#7C3F2C'],
-  ['#2F6B4B', '#131B16'],
+  ['#E0A57F', '#A8541F'],
+  ['#4E8567', '#2F6B4B'],
 ];
 
 /* Animations Lottie des cadres du fil : étincelle (Réfléchir),
@@ -387,14 +389,6 @@ export const LandingPage: React.FC = () => {
                 <span>{t.hero.cta2}</span>
               </a>
             </div>
-            <div className="hero-energie" data-hero>
-              <span className="hero-energie-points" aria-hidden>
-                <i />
-                <i />
-                <i />
-              </span>
-              {t.hero.energie}
-            </div>
           </div>
 
           <div className="hero-scene" data-hero>
@@ -403,20 +397,13 @@ export const LandingPage: React.FC = () => {
             <figure className="scene-cadre">
               <img src="/assets/aura-symbol-white.jpg" alt={t.hero.legende} />
             </figure>
-            <figcaption className="scene-legende">{t.hero.legende}</figcaption>
           </div>
-        </div>
-
-        <div className="scroll-indices" aria-hidden>
-          <span className="trait" />
-          {t.hero.scroll}
         </div>
       </header>
 
       {/* ===== INDEX (remplace le défilé de mots et le mur de logos) ===== */}
       <div className="index-editorial">
         <div className="wrap index-editorial-int">
-          <span className="index-etiquette">{t.fil.kicker}</span>
           <ol className="index-mots">
             {t.bandeau.mots.map((mot, i) => (
               <li key={mot}>
@@ -441,9 +428,9 @@ export const LandingPage: React.FC = () => {
         >
           <defs>
             <linearGradient id="fil-grad" x1="340" y1="0" x2="340" y2="1600" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#7F9C88" />
-              <stop offset="0.5" stopColor="#2F6B4B" />
-              <stop offset="1" stopColor="#1F4A34" />
+              <stop stopColor="#D98A5C" />
+              <stop offset="0.5" stopColor="#A8541F" />
+              <stop offset="1" stopColor="#8C4418" />
             </linearGradient>
           </defs>
           <path
@@ -467,7 +454,7 @@ export const LandingPage: React.FC = () => {
               <circle r="11" fill="#FFFDF8" stroke="url(#fil-grad)" strokeWidth="4" />
             </g>
           ))}
-          <circle data-fil-goutte r="9" fill="#2F6B4B" opacity="0.9" />
+          <circle data-fil-goutte r="9" fill="#A8541F" opacity="0.9" />
           <circle data-fil-goutte-noyau r="4" fill="#FFFDF8" />
         </svg>
 

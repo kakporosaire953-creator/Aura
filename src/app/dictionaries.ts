@@ -60,9 +60,7 @@ export interface Content {
     sous: string;
     cta1: string;
     cta2: string;
-    energie: string;
     legende: string;
-    scroll: string;
   };
   logos: { titre: string };
   bandeau: { mots: string[] };
@@ -805,10 +803,7 @@ const contentFr: Content = {
       "Conversation, recherche sourcée, création et exécution — un seul fil de pensée qui mène du prompt au livrable. L'IA qui travaille vraiment avec vous.",
     cta1: 'Créer mon espace',
     cta2: 'Voir la galerie',
-    energie:
-      "Pensé d’abord pour le Bénin et l’Afrique de l’Ouest — sans fermer la porte au reste du monde.",
     legende: "La sculpture vivante d'Aura",
-    scroll: 'Défiler',
   },
   logos: { titre: "L'écosystème IA mondial" },
   bandeau: {
@@ -1732,10 +1727,7 @@ const contentEn: Content = {
       'Conversation, sourced research, creation and execution — a single train of thought from prompt to deliverable. AI that truly works with you.',
     cta1: 'Create my workspace',
     cta2: 'See the gallery',
-    energie:
-      'Designed first for Benin and West Africa — without closing the door to the rest of the world.',
     legende: "Aura's living sculpture",
-    scroll: 'Scroll',
   },
   logos: { titre: 'The global AI ecosystem' },
   bandeau: {

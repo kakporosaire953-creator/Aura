@@ -119,9 +119,9 @@ export const AuraIntro: React.FC<Props> = ({ onDone }) => {
         />
         <defs>
           <linearGradient id="intro-grad" x1="20" y1="20" x2="180" y2="180" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#7F9C88" />
-            <stop offset="0.5" stopColor="#2F6B4B" />
-            <stop offset="1" stopColor="#1F4A34" />
+            <stop stopColor="#D98A5C" />
+            <stop offset="0.5" stopColor="#A8541F" />
+            <stop offset="1" stopColor="#8C4418" />
           </linearGradient>
         </defs>
       </svg>
