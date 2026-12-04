@@ -3,18 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import {
-  siAnthropic,
-  siClaude,
-  siDeepseek,
-  siGooglegemini,
-  siHuggingface,
-  siMetaai,
-  siMistralai,
-  siNvidia,
-  siOllama,
-  siPerplexity,
-} from 'simple-icons';
 import { AuraSculptureCanvas } from '../three/AuraSculptureCanvas';
 import { useRevealAll } from '../components/motion/useReveal';
 import { Tilt } from '../components/motion/Tilt';
@@ -35,10 +23,10 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const IMAGES_GALERIE = [imgTelephones, imgPhoto, imgChef, imgFintech, imgVoyage, imgFestival];
 
 const COULEURS_MOTIF: [string, string][] = [
-  ['#A5E838', '#43BC2C'],
-  ['#EACB37', '#F4E07A'],
-  ['#FF790D', '#E85D00'],
-  ['#43BC2C', '#FF790D'],
+  ['#7F9C88', '#1F4A34'],
+  ['#C4B184', '#A98B3F'],
+  ['#96513A', '#7C3F2C'],
+  ['#2F6B4B', '#131B16'],
 ];
 
 /* Animations Lottie des cadres du fil : étincelle (Réfléchir),
@@ -52,42 +40,10 @@ const ANIMATIONS_ETAPE = [
   '/assets/lottie/depart.json',
 ];
 
-type LogoIA = { nom: string; couleur: string; svg: string };
-
-const LOGOS_IA: LogoIA[] = [
-  { nom: 'Claude', couleur: '#D97757', svg: siClaude.path },
-  { nom: 'Gemini', couleur: '#8E75B2', svg: siGooglegemini.path },
-  { nom: 'Mistral', couleur: '#FA520F', svg: siMistralai.path },
-  { nom: 'Perplexity', couleur: '#1FB8CD', svg: siPerplexity.path },
-  { nom: 'DeepSeek', couleur: '#5786FE', svg: siDeepseek.path },
-  { nom: 'Meta AI', couleur: '#9844FF', svg: siMetaai.path },
-  { nom: 'Hugging Face', couleur: '#FFD21E', svg: siHuggingface.path },
-  { nom: 'NVIDIA', couleur: '#76B900', svg: siNvidia.path },
-  { nom: 'Ollama', couleur: '#E6E6E6', svg: siOllama.path },
-  { nom: 'Anthropic', couleur: '#B8B8B8', svg: siAnthropic.path },
-];
-
-const BandeauLogos: React.FC<{ titre: string }> = ({ titre }) => (
-  <div className="logos-ia" aria-label={titre}>
-    <h2 className="logos-ia-titre">{titre}</h2>
-    <div className="logos-ia-piste">
-      {[...LOGOS_IA, ...LOGOS_IA].map((logo, i) => (
-        <span className="logo-ia" key={`${logo.nom}-${i}`}>
-          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden>
-            <path d={logo.svg} fill={logo.couleur} />
-          </svg>
-          <span className="logo-ia-nom">{logo.nom}</span>
-        </span>
-      ))}
-    </div>
-  </div>
-);
-
 export const LandingPage: React.FC = () => {
   const t = useT();
   const location = useLocation();
   const racine = useRef<HTMLDivElement | null>(null);
-  const bandeauRef = useRef<HTMLDivElement | null>(null);
   const filRef = useRef<HTMLDivElement | null>(null);
 
   // Navigation vers les ancres (/#galerie, /#tarifs…) : défilement fiable
@@ -188,14 +144,6 @@ export const LandingPage: React.FC = () => {
           ease: 'none',
           scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
         });
-        gsap.utils.toArray<SVGElement>('.hero-traits svg').forEach((svg, i) => {
-          gsap.to(svg, {
-            xPercent: i ? -10 : 10,
-            rotate: i ? -4 : 4,
-            ease: 'none',
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-          });
-        });
       });
 
       mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
@@ -207,12 +155,6 @@ export const LandingPage: React.FC = () => {
           });
         });
       });
-
-      /* ===== BANDEAU MOTS ===== */
-      const ruban = bandeauRef.current?.querySelector<HTMLElement>('.bandeau-ruban');
-      if (ruban) {
-        gsap.to(ruban, { xPercent: -50, duration: 22, ease: 'none', repeat: -1 });
-      }
 
       /* ===== LE FIL : ruban dessiné, goutte de lumière, nœuds qui s'allument ===== */
       const chemins = filRef.current?.querySelectorAll<SVGPathElement>('[data-fil-chemin]');
@@ -414,41 +356,6 @@ export const LandingPage: React.FC = () => {
       {/* ================= HERO ================= */}
       <header className="hero" id="contenu">
         <div className="hero-lueur" aria-hidden />
-        <div className="hero-traits" aria-hidden>
-          <svg viewBox="0 0 1400 260" fill="none">
-            <defs>
-              <linearGradient id="trait-haut" x1="0" y1="0" x2="1400" y2="0" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#A5E838" stopOpacity="0" />
-                <stop offset="0.35" stopColor="#A5E838" stopOpacity="0.55" />
-                <stop offset="0.7" stopColor="#EACB37" stopOpacity="0.5" />
-                <stop offset="1" stopColor="#FF790D" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 190 C 260 60, 520 250, 780 130 C 1020 22, 1200 160, 1400 70"
-              stroke="url(#trait-haut)"
-              strokeWidth="46"
-              strokeLinecap="round"
-            />
-          </svg>
-          <svg viewBox="0 0 1400 260" fill="none">
-            <defs>
-              <linearGradient id="trait-bas" x1="0" y1="0" x2="1400" y2="0" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#FF790D" stopOpacity="0" />
-                <stop offset="0.3" stopColor="#FF790D" stopOpacity="0.42" />
-                <stop offset="0.65" stopColor="#EACB37" stopOpacity="0.42" />
-                <stop offset="1" stopColor="#A5E838" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 90 C 240 210, 500 30, 760 150 C 1010 260, 1190 100, 1400 180"
-              stroke="url(#trait-bas)"
-              strokeWidth="34"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-
         <div className="wrap hero-grille">
           <div className="hero-texte">
             <span className="kicker" data-hero>
@@ -506,19 +413,20 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* ===== LOGOS IA ===== */}
-      <BandeauLogos titre={t.logos.titre} />
-
-      {/* ===== BANDEAU MOTS ===== */}
-      <div ref={bandeauRef} className="bandeau" aria-hidden>
-        <div className="bandeau-ruban">
-          {[...t.bandeau.mots, ...t.bandeau.mots, ...t.bandeau.mots, ...t.bandeau.mots].map(
-            (mot, i) => (
-              <span className="bandeau-mot" key={i}>
-                <i /> {mot}
-              </span>
-            ),
-          )}
+      {/* ===== INDEX (remplace le défilé de mots et le mur de logos) ===== */}
+      <div className="index-editorial">
+        <div className="wrap index-editorial-int">
+          <span className="index-etiquette">{t.fil.kicker}</span>
+          <ol className="index-mots">
+            {t.bandeau.mots.map((mot, i) => (
+              <li key={mot}>
+                <span aria-hidden className="index-num">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {mot}
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
 
@@ -533,9 +441,9 @@ export const LandingPage: React.FC = () => {
         >
           <defs>
             <linearGradient id="fil-grad" x1="340" y1="0" x2="340" y2="1600" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#A5E838" />
-              <stop offset="0.45" stopColor="#EACB37" />
-              <stop offset="1" stopColor="#FF790D" />
+              <stop stopColor="#7F9C88" />
+              <stop offset="0.5" stopColor="#2F6B4B" />
+              <stop offset="1" stopColor="#1F4A34" />
             </linearGradient>
           </defs>
           <path
@@ -559,7 +467,7 @@ export const LandingPage: React.FC = () => {
               <circle r="11" fill="#FFFDF8" stroke="url(#fil-grad)" strokeWidth="4" />
             </g>
           ))}
-          <circle data-fil-goutte r="10" fill="#FF790D" opacity="0.85" />
+          <circle data-fil-goutte r="9" fill="#2F6B4B" opacity="0.9" />
           <circle data-fil-goutte-noyau r="4" fill="#FFFDF8" />
         </svg>
 
@@ -734,7 +642,7 @@ export const LandingPage: React.FC = () => {
             <span className="kicker" data-reveal>
               {t.galerie.kicker}
             </span>
-            <h2 className="display-xl" data-reveal style={{ color: '#FFFDF8' }}>
+            <h2 className="display-xl" data-reveal>
               {t.galerie.titre1} <em className="italique-vif">{t.galerie.titre2}</em>.
             </h2>
           </div>

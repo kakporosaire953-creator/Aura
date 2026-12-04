@@ -41,11 +41,13 @@ export const AuraSculpture: React.FC = () => {
     const geometries: THREE.BufferGeometry[] = [];
     const materiaux: THREE.Material[] = [];
 
-    /* ---------- Les trois rubans-flamme (vert, or, feu) ---------- */
+    /* ---------- Les trois rubans — tons éteints, matière plutôt que néon ----------
+       L'identité reste : trois rubans tissés. La saturation, elle, est
+       divisée par deux et demie : sauge, vert profond, laiton. */
     const palettes: [THREE.Color, THREE.Color][] = [
-      [new THREE.Color('#A5E838'), new THREE.Color('#2F9420')],
-      [new THREE.Color('#F4E07A'), new THREE.Color('#EACB37')],
-      [new THREE.Color('#FF9A3D'), new THREE.Color('#E85D00')],
+      [new THREE.Color('#3C7A57'), new THREE.Color('#173D2A')],
+      [new THREE.Color('#9DB4A3'), new THREE.Color('#5B7A63')],
+      [new THREE.Color('#B99A5C'), new THREE.Color('#6E5526')],
     ];
 
     const rubans: THREE.Mesh[] = [];
@@ -81,10 +83,10 @@ export const AuraSculpture: React.FC = () => {
 
       const mat = new THREE.MeshPhysicalMaterial({
         vertexColors: true,
-        roughness: 0.36,
-        metalness: 0.06,
-        clearcoat: mobile ? 0 : 0.65,
-        clearcoatRoughness: 0.3,
+        roughness: 0.55,
+        metalness: 0.04,
+        clearcoat: mobile ? 0 : 0.25,
+        clearcoatRoughness: 0.55,
         transparent: true,
         opacity: 0.94,
         side: THREE.DoubleSide,
@@ -115,7 +117,7 @@ export const AuraSculpture: React.FC = () => {
     const geoLumiere = new THREE.TubeGeometry(courbeLumiere, mobile ? 90 : 150, 0.052, 8, false);
     const nbL = geoLumiere.attributes.position.count;
     const couleursL = new Float32Array(nbL * 3);
-    const suite: THREE.Color[] = [new THREE.Color('#A5E838'), new THREE.Color('#EACB37'), new THREE.Color('#FF790D')];
+    const suite: THREE.Color[] = [new THREE.Color('#7FA08B'), new THREE.Color('#2F6B4B'), new THREE.Color('#A98B3F')];
     const tmpL = new THREE.Color();
     const radialL = 9;
     for (let i = 0; i < nbL; i++) {
@@ -131,7 +133,7 @@ export const AuraSculpture: React.FC = () => {
     const matLumiere = new THREE.MeshBasicMaterial({
       vertexColors: true,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.42,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -144,7 +146,7 @@ export const AuraSculpture: React.FC = () => {
     const NB = mobile ? 120 : 240;
     const positions = new Float32Array(NB * 3);
     const couleursP = new Float32Array(NB * 3);
-    const paletteP = [new THREE.Color('#A5E838'), new THREE.Color('#EACB37'), new THREE.Color('#FF790D')];
+    const paletteP = [new THREE.Color('#7FA08B'), new THREE.Color('#4E7D62'), new THREE.Color('#B29A6A')];
     for (let i = 0; i < NB; i++) {
       const r = 2.2 + Math.random() * 3.4;
       const a = Math.random() * Math.PI * 2;
@@ -164,7 +166,7 @@ export const AuraSculpture: React.FC = () => {
       size: 0.045,
       vertexColors: true,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -221,11 +223,11 @@ export const AuraSculpture: React.FC = () => {
     }
 
     /* ---------- Lumière ---------- */
-    scene.add(new THREE.AmbientLight(0xfff6e0, 1.05));
-    const lumChaud = new THREE.PointLight(0xffb347, 90, 30);
+    scene.add(new THREE.AmbientLight(0xf2eee2, 0.95));
+    const lumChaud = new THREE.PointLight(0xffd7a3, 42, 30);
     lumChaud.position.set(4, 3, 5);
     scene.add(lumChaud);
-    const lumVert = new THREE.PointLight(0x9be15d, 55, 26);
+    const lumVert = new THREE.PointLight(0x9fb8a5, 28, 26);
     lumVert.position.set(-5, -1.5, 4);
     scene.add(lumVert);
 

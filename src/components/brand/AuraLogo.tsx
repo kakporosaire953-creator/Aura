@@ -43,10 +43,12 @@ export const AuraLogo: React.FC<AuraLogoProps> = ({
           flexShrink: 0,
           borderRadius: '24%',
           overflow: 'hidden',
-          background: '#FFFDF8',
+          background: '#F8F7F1',
+          // Plus de halo doré : un simple filet d'ombre. La marque reste
+          // reconnaissable, elle ne brille plus.
           boxShadow: avecHalo
-            ? '0 18px 50px -12px rgba(234, 203, 55, 0.55)'
-            : '0 10px 28px -12px rgba(18, 33, 27, 0.28)',
+            ? '0 0 0 1px rgba(19, 27, 22, 0.12), 0 14px 34px -22px rgba(19, 27, 22, 0.45)'
+            : '0 0 0 1px rgba(19, 27, 22, 0.1), 0 8px 20px -16px rgba(19, 27, 22, 0.35)',
         }}
       >
         <img
@@ -54,7 +56,15 @@ export const AuraLogo: React.FC<AuraLogoProps> = ({
           alt="Logo AURA — trois rubans verts, dorés et orange tissés en flamme"
           width={cfg.symbole}
           height={cfg.symbole}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+            // Le fichier officiel n'est pas retouché : c'est l'affichage qui
+            // est éteint (moins de brillance, couleurs légèrement sourdes).
+            filter: 'saturate(0.8) brightness(0.92)',
+          }}
         />
       </span>
       {variante === 'complet' && (
