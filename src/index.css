@@ -11,13 +11,20 @@
      sourdine. Les anciens noms restent (des règles de composants les
      utilisent) mais pointent désormais vers des valeurs éteintes : plus de
      vert fluo, plus d'orange vif, plus de dégradé arc-en-ciel. */
-  --vert: #2f6b4b;          /* accent principal — vert profond, mat */
+  /* Deux couleurs, pas trois : le vert du logo et son orange. L'orange
+     mène (accent, bouton, mot italique), le vert ponctue. Tous deux sont
+     descendus en luminosité pour se marier avec le logo, et aucun ne
+     remplit une grande surface. */
+  --orange: #a8541f;        /* accent principal — 4,95:1 sur papier */
+  --orange-profond: #8c4418;
+  --orange-clair: #d98a5c;  /* même teinte, lisible sur fond sombre */
+  --vert: #2f6b4b;          /* accent secondaire — 5,9:1 sur papier */
   --vert-profond: #1f4a34;
-  --lime: #7f9c88;          /* ancien vert acide → sauge */
-  --or: #7f6529;            /* laiton lisible sur papier (4,8:1) */
-  --or-doux: #c9b37f;       /* laiton clair, décoratif et fonds sombres */
-  --feu: #96513a;           /* ancien orange → terre cuite */
-  --feu-profond: #7c3f2c;
+  --lime: #7f9c88;          /* sauge */
+  --or: var(--orange);      /* les anciens noms pointent vers l'orange */
+  --or-doux: var(--orange-clair);
+  --feu: #8c4418;           /* alertes : orange plus dense */
+  --feu-profond: #70360f;
 
   --encre: #131b16;
   --encre-2: #33463c;
@@ -94,7 +101,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--vert);
+  outline: 2px solid var(--orange);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -153,7 +160,7 @@ button {
   font-weight: 340;
   /* --accent-titre est redéfini sur les fonds sombres (galerie, pied,
      thème nuit) : le mot accentué reste lisible partout. */
-  color: var(--accent-titre, var(--vert-profond));
+  color: var(--accent-titre, var(--orange));
   padding-right: 0.06em;
 }
 
@@ -226,13 +233,13 @@ button {
 }
 
 .btn-ruban {
-  background: var(--encre);
+  background: var(--orange);
   color: var(--papier);
   box-shadow: none;
 }
 
 .btn-ruban:hover {
-  background: var(--vert-profond);
+  background: var(--orange-profond);
 }
 
 .btn-ligne {
@@ -386,8 +393,8 @@ button {
   top: -120px;
   background: radial-gradient(
     circle at 55% 45%,
-    rgba(47, 107, 75, 0.13),
-    rgba(47, 107, 75, 0.05) 45%,
+    rgba(168, 84, 31, 0.1),
+    rgba(168, 84, 31, 0.04) 45%,
     transparent 70%
   );
   pointer-events: none;
@@ -411,39 +418,6 @@ button {
   gap: 0.95rem;
   margin-top: 1.85rem;
 }
-
-.hero-energie {
-  margin-top: 2.15rem;
-  display: flex;
-  align-items: center;
-  gap: 0.95rem;
-  font-size: 0.83rem;
-  font-weight: 600;
-  color: var(--encre-3);
-}
-
-.hero-energie-points {
-  display: flex;
-  gap: 6px;
-}
-
-.hero-energie-points i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: block;
-}
-
-.hero-energie-points i:nth-child(1) {
-  background: var(--vert);
-}
-.hero-energie-points i:nth-child(2) {
-  background: var(--or);
-}
-.hero-energie-points i:nth-child(3) {
-  background: var(--feu);
-}
-
 /* Scène : la sculpture officielle présentée comme une œuvre */
 .hero-scene {
   position: relative;
@@ -483,33 +457,6 @@ button {
   background: radial-gradient(circle at 50% 42%, rgba(234, 203, 55, 0.35), rgba(255, 121, 13, 0.12) 48%, transparent 68%);
   z-index: 1;
   pointer-events: none;
-}
-
-.scene-legende {
-  position: absolute;
-  bottom: 4%;
-  left: 6%;
-  z-index: 3;
-  background: rgba(255, 253, 248, 0.92);
-  backdrop-filter: blur(8px);
-  padding: 0.85rem 1.25rem;
-  border-radius: 16px;
-  box-shadow: var(--ombre-douce);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--encre-2);
-  letter-spacing: 0.04em;
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-}
-
-.scene-legende::before {
-  content: '';
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--ruban);
 }
 
 @keyframes sculpture-flotter {
@@ -808,80 +755,11 @@ button {
 }
 
 /* ---------- Hero : rubans de fond + indices ---------- */
-.hero-traits {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-traits svg {
-  position: absolute;
-  width: 120%;
-  height: auto;
-  opacity: 0.5;
-}
-
-.hero-traits svg:nth-child(1) {
-  top: -6%;
-  right: -30%;
-}
-
-.hero-traits svg:nth-child(2) {
-  bottom: -12%;
-  left: -32%;
-}
-
 .hero-mot {
   display: inline-block;
   will-change: transform;
 }
 
-.scroll-indices {
-  position: absolute;
-  bottom: 2.4rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  z-index: 5;
-  color: var(--encre-3);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-}
-
-.scroll-indices .trait {
-  width: 2px;
-  height: 52px;
-  border-radius: 2px;
-  background: linear-gradient(var(--vert), rgba(47, 107, 75, 0.15));
-  overflow: hidden;
-  position: relative;
-}
-
-.scroll-indices .trait::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -40%;
-  width: 100%;
-  height: 40%;
-  background: var(--papier);
-  animation: goutte 1.8s var(--soie-lente) infinite;
-}
-
-@keyframes goutte {
-  0% {
-    top: -40%;
-  }
-  100% {
-    top: 110%;
-  }
-}
 
 /* ---------- Déclaration (mots accrochés au scroll) ---------- */
 .declaration {
@@ -919,8 +797,8 @@ button {
 
 /* ---------- Galerie Studio (piste horizontale) ---------- */
 .galerie-section {
-  --accent-titre: #a9c7b3;
-  --or: #c9b37f;
+  --accent-titre: var(--orange-clair);
+  --orange: var(--orange-clair);
   position: relative;
   background: var(--encre);
   color: var(--papier);
@@ -939,7 +817,7 @@ button {
 }
 
 .galerie-section .kicker {
-  color: var(--or);
+  color: var(--orange-clair);
 }
 
 
@@ -1392,7 +1270,7 @@ button {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--vert);
+  background: var(--orange);
 }
 
 .cta-panneau {
@@ -1435,8 +1313,8 @@ button {
 
 /* ---------- Pied de page ---------- */
 .pied {
-  --accent-titre: #a9c7b3;
-  --or: #c9b37f;
+  --accent-titre: var(--orange-clair);
+  --orange: var(--orange-clair);
   background: var(--encre);
   color: rgba(255, 253, 248, 0.78);
   padding: 2.7rem 0 2.2rem;
@@ -1557,7 +1435,7 @@ button {
   border-radius: 36px;
   overflow: hidden;
   background: var(--papier);
-  box-shadow: 0 40px 110px -30px rgba(234, 203, 55, 0.45);
+  box-shadow: 0 30px 90px -40px rgba(19, 27, 22, 0.6);
 }
 
 .intro-logo-boite img {
@@ -1983,14 +1861,6 @@ button {
     width: min(250px, 66%);
   }
 
-  .scene-legende {
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: -6px;
-    white-space: nowrap;
-    font-size: 0.72rem;
-  }
-
   .capacite {
     grid-template-columns: 1fr;
     gap: 0.7rem;
@@ -2032,11 +1902,6 @@ button {
   .galerie-track {
     gap: 1rem;
     padding-inline: 14vw;
-  }
-
-  .scroll-indices {
-    display: flex;
-    justify-content: center;
   }
 
   .cta-actions .btn {
@@ -2097,8 +1962,11 @@ button {
 
 .intro-logo-boite img,
 .scene-cadre img,
-.pied-marque img {
-  filter: saturate(0.78) brightness(0.9) contrast(1.03);
+.pied-marque img,
+.nav img {
+  /* Luminosité et contraste baissés : le logo se fond dans le papier au
+     lieu d'y briller. Le fichier, lui, n'est pas modifié. */
+  filter: saturate(0.7) brightness(0.88) contrast(0.9);
 }
 
 /* Le balayage lumineux sur le logo : presque rien, et jamais un miroir. */
@@ -2107,22 +1975,7 @@ button {
 }
 
 .scene-halo {
-  background: radial-gradient(circle at 50% 42%, rgba(47, 107, 75, 0.12), transparent 62%);
-}
-
-.scene-legende {
-  border-radius: 3px;
-  background: rgba(248, 247, 241, 0.95);
-  border: 1px solid var(--brume-2);
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-.scene-legende::before {
-  width: 6px;
-  height: 6px;
-  border-radius: 0;
-  background: var(--vert);
+  background: radial-gradient(circle at 50% 42%, rgba(168, 84, 31, 0.1), transparent 62%);
 }
 
 /* --- Index éditorial : remplace le défilé de mots et le mur de logos --- */
@@ -2138,14 +1991,6 @@ button {
   align-items: baseline;
   gap: 0.7rem 2.4rem;
   padding: 1.05rem 0;
-}
-
-.index-etiquette {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--encre-3);
 }
 
 .index-mots {
@@ -2177,16 +2022,10 @@ button {
 
 /* --- Kicker : un filet d'accent, plus de vert fluo en capitales --- */
 .kicker {
-  color: var(--encre-3);
+  /* L'orange redevient la couleur du site, à petite dose : les sur-titres
+     sont son seul emploi systématique. `--orange-profond` garde 6,55:1. */
+  color: var(--orange-profond);
   letter-spacing: 0.2em;
-}
-
-.kicker::before {
-  content: '';
-  width: 26px;
-  height: 1px;
-  background: var(--vert);
-  flex-shrink: 0;
 }
 
 /* --- Titres : la couleur ne porte plus le sens, la typographie le fait --- */
@@ -2294,7 +2133,7 @@ button {
 .plan-vedette::before {
   height: 2px;
   border-radius: 0;
-  background: var(--vert);
+  background: var(--orange);
 }
 
 /* --- Pied de page : un filet, pas un drapeau --- */
@@ -2317,7 +2156,8 @@ button {
    THÈME SOMBRE — la nuit du ruban (en fin de feuille : prioritaire)
    ============================================================ */
 [data-theme='dark'] {
-  --accent-titre: #a9c7b3;
+  --accent-titre: var(--orange-clair);
+  --orange: var(--orange-clair);
   --ivoire: #0c1310;
   --papier: #121b17;
   --brume: #1e2a24;
@@ -2330,8 +2170,11 @@ button {
   --vert: #8fae9b;
   --vert-profond: #a9c7b3;
   --lime: #9db4a3;
-  --or: #c9b37f;
-  --feu: #b0705a;
+  /* Mêmes deux familles : aucun laiton ni terre cuite supplémentaire. */
+  --or: var(--orange-clair);
+  --feu: var(--orange-clair);
+  --orange-profond: #e8a377;
+  --feu-profond: var(--orange-clair);
   --ombre-douce: 0 24px 60px -28px rgba(0, 0, 0, 0.55);
   --ombre-flottante: 0 40px 90px -30px rgba(0, 0, 0, 0.65);
 }
@@ -2346,7 +2189,7 @@ button {
 }
 
 [data-theme='dark'] .kicker {
-  color: var(--lime);
+  color: var(--orange-clair);
 }
 
 [data-theme='dark'] .etape-num {
@@ -2372,12 +2215,6 @@ button {
   filter: saturate(1.15);
 }
 
-[data-theme='dark'] .scene-legende {
-  background: rgba(19, 33, 26, 0.92);
-  border: 1px solid rgba(255, 253, 248, 0.12);
-  color: #e8e6da;
-}
-
 [data-theme='dark'] .capacite:hover {
   background: rgba(165, 232, 56, 0.07);
 }
@@ -2388,10 +2225,6 @@ button {
 
 [data-theme='dark'] .form-note {
   background: rgba(234, 203, 55, 0.12);
-}
-
-[data-theme='dark'] .scroll-indices .trait::after {
-  background: var(--ivoire);
 }
 
 [data-theme='dark'] .cta-panneau::after {
@@ -2893,19 +2726,6 @@ button {
 }
 
 /* — Légende de la scène : pastille de verre — */
-.scene-legende {
-  border: 1px solid transparent;
-  background:
-    var(--verre-reflet) padding-box,
-    linear-gradient(var(--verre-tint-plein), var(--verre-tint-plein)) padding-box,
-    var(--verre-lisere) border-box;
-  -webkit-backdrop-filter: var(--verre-flou);
-  backdrop-filter: var(--verre-flou);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    var(--ombre-douce);
-}
-
 /* — Repli honnête sans backdrop-filter : teintes pleines — */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
@@ -3309,7 +3129,7 @@ button {
   gap: 0.8em;
   padding: 0.55rem 1.2rem;
   background: var(--or-doux);
-  color: #2b2410;
+  color: var(--encre);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -4497,7 +4317,7 @@ button {
 }
 
 .italique-vif.accent2 {
-  color: var(--accent-titre, var(--vert-profond));
+  color: var(--accent-titre, var(--orange));
 }
 
 .accueil-sous {

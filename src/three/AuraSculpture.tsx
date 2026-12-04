@@ -42,12 +42,13 @@ export const AuraSculpture: React.FC = () => {
     const materiaux: THREE.Material[] = [];
 
     /* ---------- Les trois rubans — tons éteints, matière plutôt que néon ----------
-       L'identité reste : trois rubans tissés. La saturation, elle, est
-       divisée par deux et demie : sauge, vert profond, laiton. */
+       L'identité reste : trois rubans tissés. Deux familles seulement,
+       celles de la marque : vert profond et orange (le laiton doré a été
+       remplacé par une terre cuite plus chaude, jamais fluo). */
     const palettes: [THREE.Color, THREE.Color][] = [
       [new THREE.Color('#3C7A57'), new THREE.Color('#173D2A')],
       [new THREE.Color('#9DB4A3'), new THREE.Color('#5B7A63')],
-      [new THREE.Color('#B99A5C'), new THREE.Color('#6E5526')],
+      [new THREE.Color('#B87245'), new THREE.Color('#6B3218')],
     ];
 
     const rubans: THREE.Mesh[] = [];
@@ -117,7 +118,7 @@ export const AuraSculpture: React.FC = () => {
     const geoLumiere = new THREE.TubeGeometry(courbeLumiere, mobile ? 90 : 150, 0.052, 8, false);
     const nbL = geoLumiere.attributes.position.count;
     const couleursL = new Float32Array(nbL * 3);
-    const suite: THREE.Color[] = [new THREE.Color('#7FA08B'), new THREE.Color('#2F6B4B'), new THREE.Color('#A98B3F')];
+    const suite: THREE.Color[] = [new THREE.Color('#7FA08B'), new THREE.Color('#2F6B4B'), new THREE.Color('#B87245')];
     const tmpL = new THREE.Color();
     const radialL = 9;
     for (let i = 0; i < nbL; i++) {
@@ -146,7 +147,7 @@ export const AuraSculpture: React.FC = () => {
     const NB = mobile ? 120 : 240;
     const positions = new Float32Array(NB * 3);
     const couleursP = new Float32Array(NB * 3);
-    const paletteP = [new THREE.Color('#7FA08B'), new THREE.Color('#4E7D62'), new THREE.Color('#B29A6A')];
+    const paletteP = [new THREE.Color('#7FA08B'), new THREE.Color('#4E7D62'), new THREE.Color('#B87245')];
     for (let i = 0; i < NB; i++) {
       const r = 2.2 + Math.random() * 3.4;
       const a = Math.random() * Math.PI * 2;
@@ -224,7 +225,7 @@ export const AuraSculpture: React.FC = () => {
 
     /* ---------- Lumière ---------- */
     scene.add(new THREE.AmbientLight(0xf2eee2, 0.95));
-    const lumChaud = new THREE.PointLight(0xffd7a3, 42, 30);
+    const lumChaud = new THREE.PointLight(0xffcb9a, 40, 30);
     lumChaud.position.set(4, 3, 5);
     scene.add(lumChaud);
     const lumVert = new THREE.PointLight(0x9fb8a5, 28, 26);
