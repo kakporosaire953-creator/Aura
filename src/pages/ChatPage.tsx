@@ -24,6 +24,8 @@ import {
 } from '../components/ui/composeur';
 import { Icone } from '../components/ui/Icone';
 import { Sources } from '../components/ui/Sources';
+import { Capture } from '../components/ui/Capture';
+import { captureDisponible, capturePossible, ecranDisponible } from '../app/capture';
 
 /**
  * Assistant — conversations persistées côté serveur (API v1), réponses
@@ -68,6 +70,19 @@ const MessageBulle: React.FC<{
           <div className="msg-images">
             {message.meta.piecesJointes.map((p, i) => (
               <img key={`${p.nom}-${i}`} src={p.data} alt={p.nom} loading="lazy" />
+            ))}
+          </div>
+        ) : null}
+        {/* Image envoyée au modèle mais non conservée : on le dit, sans la
+            garder. Un rechargement ne laisse donc aucun aperçu. */}
+        {message.meta?.piecesEphemeres?.length ? (
+          <div className="msg-images msg-images-ephemere">
+            {message.meta.piecesEphemeres.map((p, i) => (
+              <span className="msg-image-non-conservee" key={`${p.nom}-${i}`}>
+                <Icone nom="images" />
+                <span>{t.ws.imageNonConservee}</span>
+                <em>{p.nom}</em>
+              </span>
             ))}
           </div>
         ) : null}
@@ -161,7 +176,13 @@ export const ChatPage: React.FC = () => {
   const [modeVocal, setModeVocal] = useState(false);
   const [etatVoix, setEtatVoix] = useState<EtatVoix>('repos');
   const [voixMessage, setVoixMessage] = useState<string | null>(null);
-  const { pieces, erreur: erreurPieces, ajouter, retirer, vider } = usePiecesJointes();
+  const { pieces, erreur: erreurPieces, ajouter, ajouterData, retirer, vider } =
+    usePiecesJointes();
+  // Capture caméra / écran : panneau fermé par défaut, image conservée par
+  // défaut — l'option « ne pas conserver » est un choix explicite.
+  const [captureOuverte, setCaptureOuverte] = useState(false);
+  const [conserverImages, setConserverImages] = useState(true);
+  const captureDispo = useMemo(() => capturePossible(), []);
   const [mode, setMode] = useState<ModeChat>('conversation');
   const projectIdInitial = useRef<string | null>(null);
   // Garde-fou : l'effet peut être rejoué (StrictMode, navigation) — un seul
@@ -474,6 +495,7 @@ export const ChatPage: React.FC = () => {
       langue: lang,
       signal: controle.signal,
       piecesJointes: jointes,
+      conserverImages,
       mode: modeEnvoi,
       onChunk: (morceau) => {
         accumule += morceau;
@@ -799,6 +821,17 @@ export const ChatPage: React.FC = () => {
         >
           <div className="chat-champ">
             <VignettesPieces pieces={pieces} onRetirer={retirer} />
+            {pieces.length > 0 && (
+              <label className="conserver-images">
+                <input
+                  type="checkbox"
+                  checked={!conserverImages}
+                  onChange={(e) => setConserverImages(!e.target.checked)}
+                />
+                <span>{t.ws.nonConserver}</span>
+                <em>{t.ws.nonConserverAide}</em>
+              </label>
+            )}
             <textarea
               ref={saisieRef}
               className="chat-saisie"
@@ -821,6 +854,18 @@ export const ChatPage: React.FC = () => {
             )}
           </div>
           <div className="chat-composeur-actions">
+            {captureDispo && (
+              <button
+                type="button"
+                className="chat-capture"
+                aria-label={t.ws.captureTitre}
+                title={t.ws.captureTitre}
+                onClick={() => setCaptureOuverte(true)}
+                disabled={pieces.length >= 3}
+              >
+                <Icone nom="camera" />
+              </button>
+            )}
             <BoutonJoindre onFichiers={(f) => void ajouter(f)} desactive={pieces.length >= 3} />
             <SelecteurMode mode={mode} onMode={setMode} desactive={pieces.length > 0} />
             {recoVocale && (
@@ -870,6 +915,15 @@ export const ChatPage: React.FC = () => {
           </div>
         </form>
       </section>
+
+      {/* — Capture caméra ou écran — */}
+      <Capture
+        ouvert={captureOuverte}
+        onFermer={() => setCaptureOuverte(false)}
+        onImage={(piece) => ajouterData(piece.data, piece.nom)}
+        camera={captureDisponible()}
+        ecran={ecranDisponible()}
+      />
 
       {/* — Renommage — */}
       <Dialogue

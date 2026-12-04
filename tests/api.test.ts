@@ -159,6 +159,64 @@ describe('Conversations et messages (persistance réelle)', () => {
     assert.equal(del.statut, 204);
   });
 
+  test('image « non conservée » : le modèle la reçoit, le stockage ne la garde pas', async () => {
+    const c = client();
+    await c('POST', '/auth/register', {
+      email: 'ephemere@test.dev',
+      password: 'motdepasse123',
+      nom: 'Eph',
+    });
+    const conv = await c('POST', '/v1/conversations', {});
+    const convId = (conv.json.conversation as Json).id as string;
+    const image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    const r = await c('POST', `/v1/conversations/${convId}/messages`, {
+      contenu: 'Que vois-tu sur cette image ?',
+      stream: false,
+      piecesJointes: [{ nom: 'photo.png', type: 'image/png', taille: 95, data: image }],
+      conserverImages: false,
+    });
+    assert.equal(r.statut, 200);
+
+    const detail = await c('GET', `/v1/conversations/${convId}`);
+    const messages = detail.json.messages as Json[];
+    const utilisateur = messages.find((m) => m.role === 'user')!;
+    const meta = utilisateur.meta as Json;
+    assert.equal(meta.piecesJointes, undefined, 'aucune image complète enregistrée');
+    const ephemeres = meta.piecesEphemeres as Json[];
+    assert.equal(ephemeres.length, 1);
+    assert.equal(ephemeres[0].nom, 'photo.png');
+    assert.equal(ephemeres[0].data, undefined);
+    assert.doesNotMatch(JSON.stringify(detail.json), /base64/);
+  });
+
+  test('sans option, l’image reste conservée (comportement historique)', async () => {
+    const c = client();
+    await c('POST', '/auth/register', {
+      email: 'conservee@test.dev',
+      password: 'motdepasse123',
+      nom: 'Conservee',
+    });
+    const conv = await c('POST', '/v1/conversations', {});
+    const convId = (conv.json.conversation as Json).id as string;
+    const image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    const r = await c('POST', `/v1/conversations/${convId}/messages`, {
+      contenu: 'Et celle-ci ?',
+      stream: false,
+      piecesJointes: [{ nom: 'photo.png', type: 'image/png', taille: 95, data: image }],
+    });
+    assert.equal(r.statut, 200);
+
+    const detail = await c('GET', `/v1/conversations/${convId}`);
+    const utilisateur = (detail.json.messages as Json[]).find((m) => m.role === 'user')!;
+    const meta = utilisateur.meta as Json;
+    assert.equal((meta.piecesJointes as Json[]).length, 1);
+    assert.equal(meta.piecesEphemeres, undefined);
+  });
+
   test('streaming SSE : chunks + done', async () => {
     const c = client();
     await c('POST', '/auth/register', {

@@ -334,6 +334,21 @@ const MAISON: Record<string, React.ReactNode> = {
       {p('M7.8 14.6h8.4')}
     </>
   ),
+  // Caméra : un objectif, pas l'appareil photo de la publicité.
+  camera: (
+    <>
+      {p('M4.4 8.6h3l1.6-2.3h6l1.6 2.3h3a1.5 1.5 0 0 1 1.5 1.5v7.4a1.5 1.5 0 0 1-1.5 1.5H4.4a1.5 1.5 0 0 1-1.5-1.5v-7.4a1.5 1.5 0 0 1 1.5-1.5z')}
+      {c(12, 13.8, 3.2)}
+    </>
+  ),
+  // Partage d'écran : un écran, rien de plus.
+  'capture-ecran': (
+    <>
+      {rect(3.5, 4.5, 17, 11.5, 2)}
+      {l(9.5, 19.8, 14.5, 19.8)}
+      {l(12, 16, 12, 19.8)}
+    </>
+  ),
   'file-lines': (
     <>
       {p('M6 3.4h7.2L18 8.2v12.4H6z')}

@@ -89,6 +89,8 @@ export type MessageChat = {
     memoiresUtilisees?: Identifiant[];
     interrompuParUtilisateur?: boolean;
     piecesJointes?: PieceJointeChat[];
+    /** Images envoyées au modèle mais volontairement non enregistrées. */
+    piecesEphemeres?: Array<{ nom: string; type: string; taille: number }>;
     mode?: string;
     references?: ReferenceCitee[];
     avertissementsSavoir?: string[];

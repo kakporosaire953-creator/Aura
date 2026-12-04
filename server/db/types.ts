@@ -176,6 +176,11 @@ export type Message = {
     memoiresUtilisees?: Identifiant[]; // contexte réellement envoyé au modèle
     interrompuParUtilisateur?: boolean;
     piecesJointes?: PieceJointe[];
+    /**
+     * Images transmises au modèle mais volontairement non enregistrées :
+     * seules leurs métadonnées restent, pour que l'interface le dise.
+     */
+    piecesEphemeres?: Array<{ nom: string; type: string; taille: number }>;
     /** Mode demandé par l'utilisateur (routage), jamais un nom de fournisseur. */
     mode?: string;
     /** Documents du référentiel réellement transmis au modèle (citations). */
