@@ -5861,6 +5861,7 @@ button:disabled,
   animation: voix-pouls 1.9s ease-in-out infinite;
 }
 .voix-texte { flex: 1; }
+.voix-entendu { font-style: italic; color: var(--encre); }
 .voix-quitter {
   border: 0; padding: 0; background: transparent; cursor: pointer;
   color: var(--orange-profond); font: inherit; font-weight: 700;

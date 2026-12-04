@@ -253,6 +253,20 @@ Analyse, verdicts, coûts. **Livré avec ce fichier.**
   lui-même. C'est un choix de fiabilité, pas un oubli.
 - **Trois écoutes muettes d'affilée** arrêtent la relance automatique et
   affichent une consigne au lieu de tourner dans le vide.
+- **La phrase provisoire est utilisée** : Chrome termine parfois l'écoute
+  sans jamais marquer de résultat « final ». Sans ce repli, la phrase
+  entendue était jetée et le mode semblait ne rien faire — c'était le défaut
+  principal signalé après la mise en ligne.
+- **Chien de garde sur la lecture** : si le navigateur oublie de signaler la
+  fin d'une phrase, la file reprend au bout d'un délai calculé (6 s à 2 min)
+  au lieu de se bloquer définitivement.
+- **Ce que le micro entend s'affiche** dans le bandeau, en direct : la preuve
+  visible que la capture fonctionne, avant même l'envoi.
+- **Phrase d'accueil** au démarrage (« Mode vocal activé. Je vous écoute. ») :
+  elle prouve que le son sort, et libère la synthèse sur les navigateurs qui
+  l'exigent.
+- **Pannes distinguées** : micro refusé, micro absent, service vocal
+  injoignable, silence — quatre messages différents au lieu d'un seul.
 - **Zéro secret, zéro coût, aucune donnée audio chez AURA** : le navigateur
   transcrit, seul le texte rejoint le serveur. Un bandeau le rappelle.
 - **Firefox** : pas de reconnaissance vocale ⇒ aucun bouton n'est affiché

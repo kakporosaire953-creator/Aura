@@ -240,22 +240,49 @@ export class FileParole {
  * Crée un parleur adossé à `speechSynthesis`, avec la langue et le débit
  * demandés. Renvoie `null` si la synthèse n'existe pas.
  */
+/**
+ * Durée au-delà de laquelle on cesse d'attendre `onend`.
+ *
+ * Chrome oublie parfois de signaler la fin d'une phrase (onglet en
+ * arrière-plan, voix interrompue par le système). Sans ce garde-fou, la file
+ * se bloquerait et le mode vocal paraîtrait mort après la première réponse.
+ */
+export function delaiMaxParole(texte: string): number {
+  return Math.max(6000, Math.min(120_000, texte.length * 120));
+}
+
 export function creerParleur(options: { langue: string; vitesse?: number }): Parleur | null {
   const w = fenetre();
   if (!w?.speechSynthesis || !w.SpeechSynthesisUtterance) return null;
   return (texte, fin) => {
+    const synthese = w.speechSynthesis!;
     const u = new w.SpeechSynthesisUtterance!(texte);
     u.lang = options.langue;
     u.rate = Math.min(2, Math.max(0.5, options.vitesse ?? 1));
     let clos = false;
+    let minuterie: ReturnType<typeof setTimeout> | null = null;
     const uneFois = () => {
       if (clos) return;
       clos = true;
+      if (minuterie !== null) clearTimeout(minuterie);
       fin();
     };
     u.onend = uneFois;
     u.onerror = uneFois;
-    w.speechSynthesis!.speak(u);
+    // Un `cancel()` antérieur peut laisser la synthèse en pause : sans ce
+    // réveil, la phrase suivante ne serait jamais prononcée.
+    try {
+      synthese.resume?.();
+    } catch {
+      /* certains navigateurs n'ont pas resume() */
+    }
+    try {
+      synthese.speak(u);
+    } catch {
+      uneFois();
+      return;
+    }
+    minuterie = setTimeout(uneFois, delaiMaxParole(texte));
   };
 }
 
@@ -298,6 +325,7 @@ export function demarrerEcoute(options: OptionsEcoute): Ecoute | null {
 
   const ecoute: Ecoute = { arreter: () => {}, enCours: false };
   let phraseFinale = '';
+  let dernierPartiel = '';
 
   reco.lang = options.langue;
   reco.continuous = false;
@@ -308,8 +336,15 @@ export function demarrerEcoute(options: OptionsEcoute): Ecoute | null {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const resultat = e.results[i];
       const texte = resultat[0]?.transcript ?? '';
+      if (!texte) continue;
       if (resultat.isFinal) phraseFinale += texte;
-      else options.onPartiel?.(texte);
+      else {
+        // On garde le dernier partiel : certains navigateurs terminent
+        // l'écoute sans jamais marquer de résultat « final ». Sans ce
+        // repli, la phrase entendue était jetée et le mode semblait mort.
+        dernierPartiel = texte;
+        options.onPartiel?.(texte);
+      }
     }
   };
 
@@ -320,19 +355,32 @@ export function demarrerEcoute(options: OptionsEcoute): Ecoute | null {
 
   reco.onend = () => {
     ecoute.enCours = false;
-    const propre = phraseFinale.replace(/\s+/g, ' ').trim();
+    const brut = phraseFinale || dernierPartiel;
+    const propre = brut.replace(/\s+/g, ' ').trim();
     phraseFinale = '';
-    if (propre) options.onFinal(propre);
+    dernierPartiel = '';
+    if (propre.length >= 2) options.onFinal(propre);
     options.onFin?.();
   };
 
+  let premierDemarrage = true;
   try {
     reco.start();
   } catch {
-    return null;
+    // Chrome refuse un `start()` immédiatement après un `abort()`.
+    // Un seul réessai, court, puis on le dit.
+    premierDemarrage = false;
+    setTimeout(() => {
+      try {
+        reco.start();
+      } catch {
+        ecoute.enCours = false;
+        options.onErreur?.('start');
+      }
+    }, 300);
   }
 
-  ecoute.enCours = true;
+  ecoute.enCours = premierDemarrage;
   ecoute.arreter = () => {
     ecoute.enCours = false;
     try {

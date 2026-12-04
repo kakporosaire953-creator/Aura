@@ -111,6 +111,114 @@ describe('Écoute', () => {
     assert.equal(ecoute.enCours, false);
   });
 
+  test('un résultat seulement provisoire est quand même transmis', () => {
+    // Cas réel Chrome : l'écoute se termine sans jamais marquer de résultat
+    // « final ». Avant ce repli, la phrase entendue était perdue et le mode
+    // vocal paraissait ne rien faire.
+    const w = window as unknown as Banc;
+    type Reco = {
+      onresult: ((e: unknown) => void) | null;
+      onerror: ((e: { error: string }) => void) | null;
+      onend: (() => void) | null;
+    };
+    const boite: { reco: Reco | null } = { reco: null };
+
+    class FausseReco {
+      lang = '';
+      continuous = true;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      onstart: (() => void) | null = null;
+      constructor() {
+        boite.reco = this as unknown as Reco;
+      }
+      start() {}
+      stop() {}
+      abort() {}
+    }
+    w.SpeechRecognition = FausseReco;
+
+    const recues: string[] = [];
+    demarrerEcoute({ langue: 'fr-FR', onFinal: (t) => recues.push(t) });
+    assert.ok(boite.reco);
+    boite.reco.onresult?.({
+      resultIndex: 0,
+      results: [Object.assign([{ transcript: 'bonjour aura' }], { isFinal: false })],
+    });
+    boite.reco.onend?.();
+    assert.deepEqual(recues, ['bonjour aura']);
+  });
+
+  test('un résultat final est transmis proprement', () => {
+    const w = window as unknown as Banc;
+    type Reco = {
+      onresult: ((e: unknown) => void) | null;
+      onend: (() => void) | null;
+    };
+    const boite: { reco: Reco | null } = { reco: null };
+
+    class FausseReco {
+      lang = '';
+      continuous = true;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      onstart: (() => void) | null = null;
+      constructor() {
+        boite.reco = this as unknown as Reco;
+      }
+      start() {}
+      stop() {}
+      abort() {}
+    }
+    w.SpeechRecognition = FausseReco;
+
+    const recues: string[] = [];
+    demarrerEcoute({ langue: 'fr-FR', onFinal: (t) => recues.push(t) });
+    boite.reco!.onresult?.({
+      resultIndex: 0,
+      results: [Object.assign([{ transcript: 'quel temps à Cotonou' }], { isFinal: true })],
+    });
+    boite.reco!.onend?.();
+    assert.deepEqual(recues, ['quel temps à Cotonou']);
+  });
+
+  test('une écoute muette ne transmet rien', () => {
+    const w = window as unknown as Banc;
+    type Reco = { onend: (() => void) | null };
+    const boite: { reco: Reco | null } = { reco: null };
+
+    class FausseReco {
+      lang = '';
+      continuous = true;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult = null;
+      onerror = null;
+      onend: (() => void) | null = null;
+      onstart: (() => void) | null = null;
+      constructor() {
+        boite.reco = this as unknown as Reco;
+      }
+      start() {}
+      stop() {}
+      abort() {}
+    }
+    w.SpeechRecognition = FausseReco;
+
+    const recues: string[] = [];
+    let fins = 0;
+    demarrerEcoute({ langue: 'fr-FR', onFinal: (t) => recues.push(t), onFin: () => fins++ });
+    boite.reco!.onend?.();
+    assert.deepEqual(recues, []);
+    assert.equal(fins, 1);
+  });
+
   test('un refus de micro remonte son code, sans exception', () => {
     const w = window as unknown as Banc;
     type FauxReco = {

@@ -176,6 +176,9 @@ export const ChatPage: React.FC = () => {
   const [modeVocal, setModeVocal] = useState(false);
   const [etatVoix, setEtatVoix] = useState<EtatVoix>('repos');
   const [voixMessage, setVoixMessage] = useState<string | null>(null);
+  // Ce que le navigateur entend, en direct : la preuve visible que le micro
+  // fonctionne, avant même que la phrase soit envoyée.
+  const [voixPartiel, setVoixPartiel] = useState('');
   const { pieces, erreur: erreurPieces, ajouter, ajouterData, retirer, vider } =
     usePiecesJointes();
   // Capture caméra / écran : panneau fermé par défaut, image conservée par
@@ -230,10 +233,14 @@ export const ChatPage: React.FC = () => {
     let phraseEnvoyee = false;
     const ecoute = demarrerEcoute({
       langue: lang === 'en' ? 'en-US' : 'fr-FR',
-      onPartiel: () => setEtatVoix('ecoute'),
+      onPartiel: (texte) => {
+        setEtatVoix('ecoute');
+        setVoixPartiel(texte);
+      },
       onFinal: (texte) => {
         phraseEnvoyee = true;
         silencesRef.current = 0;
+        setVoixPartiel('');
         arreterEcoute();
         if (!modeVocalRef.current) return;
         setSaisie(texte);
@@ -241,11 +248,20 @@ export const ChatPage: React.FC = () => {
         void envoyerRef.current(texte);
       },
       onErreur: (code) => {
-        if (code === 'not-allowed' || code === 'service-not-allowed') {
+        // Trois pannes méritent d'arrêter le mode plutôt que de le relancer
+        // en boucle : permission refusée, aucun micro, service injoignable.
+        const arret = (message: string) => {
           modeVocalRef.current = false;
           setModeVocal(false);
           setEtatVoix('repos');
-          setVoixMessage(t.ws.modeVocalRefus);
+          setVoixMessage(message);
+        };
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          arret(t.ws.modeVocalRefus);
+        } else if (code === 'audio-capture') {
+          arret(t.ws.modeVocalMicro);
+        } else if (code === 'network') {
+          arret(t.ws.modeVocalReseau);
         } else if (code !== 'no-speech' && code !== 'aborted') {
           setVoixMessage(t.ws.modeVocalErreur);
         }
@@ -281,6 +297,7 @@ export const ChatPage: React.FC = () => {
     modeVocalRef.current = false;
     setModeVocal(false);
     setEtatVoix('repos');
+    setVoixPartiel('');
     if (relanceRef.current !== null) {
       window.clearTimeout(relanceRef.current);
       relanceRef.current = null;
@@ -308,8 +325,15 @@ export const ChatPage: React.FC = () => {
     silencesRef.current = 0;
     setModeVocal(true);
     setVoixMessage(null);
-    lancerEcoute();
-  }, [lang, t, programmerRelance, lancerEcoute]);
+    setVoixPartiel('');
+    // Une phrase d'accueil, prononcée dans le geste même du clic : elle
+    // prouve que le son sort (ou le dit tout de suite s'il ne sort pas),
+    // et elle libère la synthèse sur les navigateurs qui l'exigent.
+    // L'écoute ne démarre qu'à la fin de cette phrase (surFin).
+    setEtatVoix('parle');
+    lecteur.ajouter(t.ws.modeVocalPret);
+    lecteur.terminer();
+  }, [lang, t]);
 
   const basculerModeVocal = useCallback(() => {
     if (!modeVocalRef.current) {
@@ -798,11 +822,15 @@ export const ChatPage: React.FC = () => {
             </span>
             <span className="voix-texte">
               {voixMessage ??
-                (etatVoix === 'ecoute'
-                  ? t.ws.modeVocalEcoute
-                  : etatVoix === 'parle'
-                    ? t.ws.modeVocalParle
-                    : t.ws.modeVocalAide)}
+                (voixPartiel && etatVoix === 'ecoute' ? (
+                  <em className="voix-entendu">« {voixPartiel} »</em>
+                ) : etatVoix === 'ecoute' ? (
+                  t.ws.modeVocalEcoute
+                ) : etatVoix === 'parle' ? (
+                  t.ws.modeVocalParle
+                ) : (
+                  t.ws.modeVocalAide
+                ))}
             </span>
             {modeVocal && (
               <button type="button" className="voix-quitter" onClick={desactiverModeVocal}>

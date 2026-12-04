@@ -613,6 +613,9 @@ export interface Content {
     modeVocalRefus: string;
     modeVocalErreur: string;
     modeVocalSilence: string;
+    modeVocalReseau: string;
+    modeVocalMicro: string;
+    modeVocalPret: string;
     modeVocalIndisponible: string;
     captureTitre: string;
     captureCamera: string;
@@ -1619,6 +1622,10 @@ const contentFr: Content = {
     modeVocalRefus: 'Micro refusé. Autorisez-le dans le navigateur, puis réessayez.',
     modeVocalErreur: 'La reconnaissance vocale s’est arrêtée. Touchez le micro pour reprendre.',
     modeVocalSilence: 'Je n’entends rien. Touchez le micro pour reprendre.',
+    modeVocalReseau:
+      'La reconnaissance vocale du navigateur n’a pas joint son service. Vérifiez la connexion, puis réessayez.',
+    modeVocalMicro: 'Aucun micro n’a été trouvé sur cet appareil.',
+    modeVocalPret: 'Mode vocal activé. Je vous écoute.',
     captureTitre: 'Prendre une image',
     captureCamera: 'Caméra',
     captureEcran: 'Écran',
@@ -2563,6 +2570,10 @@ const contentEn: Content = {
     modeVocalRefus: 'Microphone refused. Allow it in the browser, then try again.',
     modeVocalErreur: 'Voice recognition stopped. Tap the microphone to resume.',
     modeVocalSilence: 'I can’t hear anything. Tap the microphone to resume.',
+    modeVocalReseau:
+      'The browser’s speech service could not be reached. Check the connection, then try again.',
+    modeVocalMicro: 'No microphone was found on this device.',
+    modeVocalPret: 'Voice mode on. I’m listening.',
     captureTitre: 'Take a picture',
     captureCamera: 'Camera',
     captureEcran: 'Screen',
