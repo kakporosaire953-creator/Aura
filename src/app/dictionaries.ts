@@ -605,6 +605,15 @@ export interface Content {
     dicter: string;
     lireVoix: string;
     arreterLecture: string;
+    modeVocal: string;
+    modeVocalAide: string;
+    modeVocalQuitter: string;
+    modeVocalEcoute: string;
+    modeVocalParle: string;
+    modeVocalRefus: string;
+    modeVocalErreur: string;
+    modeVocalSilence: string;
+    modeVocalIndisponible: string;
     confirmer: string;
     annuler: string;
     reessayer: string;
@@ -1590,6 +1599,17 @@ const contentFr: Content = {
     dicter: 'Dicter',
     lireVoix: 'Lire à voix haute',
     arreterLecture: 'Arrêter la lecture',
+    modeVocal: 'Mode vocal',
+    modeVocalAide: 'Parlez : je réponds à voix haute',
+    modeVocalQuitter: 'Quitter le mode vocal',
+    modeVocalEcoute: 'Je vous écoute…',
+    modeVocalParle: 'Je vous réponds…',
+    modeVocalRefus: 'Micro refusé. Autorisez-le dans le navigateur, puis réessayez.',
+    modeVocalErreur: 'La reconnaissance vocale s’est arrêtée. Touchez le micro pour reprendre.',
+    modeVocalSilence: 'Je n’entends rien. Touchez le micro pour reprendre.',
+    modeVocalIndisponible:
+      'Ce navigateur ne fournit pas la reconnaissance vocale. La dictée et le mode vocal restent indisponibles ici ; le clavier fonctionne normalement.',
+    
     confirmer: 'Confirmer',
     annuler: 'Annuler',
     reessayer: 'Réessayer',
@@ -2509,6 +2529,17 @@ const contentEn: Content = {
     dicter: 'Dictate',
     lireVoix: 'Read aloud',
     arreterLecture: 'Stop reading',
+    modeVocal: 'Voice mode',
+    modeVocalAide: 'Speak: I answer out loud',
+    modeVocalQuitter: 'Leave voice mode',
+    modeVocalEcoute: 'Listening…',
+    modeVocalParle: 'Answering out loud…',
+    modeVocalRefus: 'Microphone refused. Allow it in the browser, then try again.',
+    modeVocalErreur: 'Voice recognition stopped. Tap the microphone to resume.',
+    modeVocalSilence: 'I can’t hear anything. Tap the microphone to resume.',
+    modeVocalIndisponible:
+      'This browser does not provide speech recognition. Dictation and voice mode are unavailable here; the keyboard works as usual.',
+    
     confirmer: 'Confirm',
     annuler: 'Cancel',
     reessayer: 'Try again',
