@@ -8,6 +8,7 @@ import {
   type ErreurCapture,
   type SourceCapture,
 } from '../../app/capture';
+import { causeRefusMedia, messageRefus, type CauseRefus } from '../../app/acces';
 import type { PieceJointeChat } from '../../services/types';
 import { Dialogue } from './Primitives';
 import { Icone } from './Icone';
@@ -35,6 +36,8 @@ export const Capture: React.FC<{
   const fermerRef = useRef(onFermer);
   fermerRef.current = onFermer;
   const [erreur, setErreur] = useState<ErreurCapture | null>(null);
+  // Pourquoi le navigateur refuse — utile seulement quand il refuse.
+  const [cause, setCause] = useState<CauseRefus | null>(null);
   const [prete, setPrete] = useState(false);
 
   const couper = useCallback(() => {
@@ -48,6 +51,7 @@ export const Capture: React.FC<{
     if (!ouvert) return;
     let annule = false;
     setErreur(null);
+    setCause(null);
     setPrete(false);
     void ouvrirFlux(source).then((r) => {
       if (annule) {
@@ -56,6 +60,13 @@ export const Capture: React.FC<{
       }
       if (!r.flux) {
         setErreur(r.erreur ?? 'inconnu');
+        // Un refus d'écran est souvent un simple « annuler » : on ne
+        // l'explique que pour la caméra, où le blocage est réel.
+        if (r.erreur === 'refus' && source === 'camera') {
+          void causeRefusMedia('camera').then((c) => {
+            if (!annule) setCause(c);
+          });
+        }
         return;
       }
       fluxRef.current = r.flux;
@@ -111,7 +122,9 @@ export const Capture: React.FC<{
 
   const messageErreur =
     erreur === 'refus'
-      ? t.ws.captureRefus
+      ? cause
+        ? messageRefus(cause, t.ws)
+        : t.ws.captureRefus
       : erreur === 'indisponible'
         ? t.ws.captureIndisponible
         : erreur
