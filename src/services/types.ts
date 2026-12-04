@@ -93,6 +93,8 @@ export type MessageChat = {
     piecesEphemeres?: Array<{ nom: string; type: string; taille: number }>;
     mode?: string;
     references?: ReferenceCitee[];
+    /** Pages réellement consultées pendant une recherche web. */
+    sourcesWeb?: Array<{ titre: string; url: string; extrait?: string }>;
     avertissementsSavoir?: string[];
   } | null;
 };

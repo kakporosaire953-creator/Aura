@@ -75,12 +75,20 @@ export class FournisseurCompatOpenAi implements FournisseurAi {
       ...(req.system ? [{ role: 'system', content: req.system }] : []),
       ...req.messages.map((m) => ({
         role: m.role,
-        content: m.content,
+        // Format multimodal officiel : un tableau de parties. L'ancien champ
+        // `images` n'existe pas dans l'API OpenAI — il était ignoré en
+        // silence, donc le modèle ne voyait jamais la photo.
         ...(m.images && m.images.length > 0 && this.opts.capacites.imagesEntree
           ? {
-              images: m.images.map((i) => `data:${i.mime};base64,${i.data}`),
+              content: [
+                ...(m.content ? [{ type: 'text', text: m.content }] : []),
+                ...m.images.map((i) => ({
+                  type: 'image_url',
+                  image_url: { url: `data:${i.mime};base64,${i.data}` },
+                })),
+              ],
             }
-          : {}),
+          : { content: m.content }),
       })),
     ];
     const corps: Record<string, unknown> = {

@@ -5759,6 +5759,17 @@ button:disabled,
   margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--encre-2);
   border-top: 1px dashed var(--verre-trait); padding-top: 0.5rem;
 }
+.msg-sources-web {
+  margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--encre-2);
+  border-top: 1px dashed var(--verre-trait); padding-top: 0.5rem;
+}
+.msg-sources-titre {
+  display: block; font-size: 0.72rem; letter-spacing: 0.02em;
+  color: var(--encre-3); margin-bottom: 0.25rem;
+}
+.msg-sources-web ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+.msg-sources-web a { color: var(--encre-2); text-decoration: underline; text-underline-offset: 2px; }
+.msg-sources-web a:hover { color: var(--encre); }
 .msg-sources > summary {
   display: flex; align-items: center; gap: 0.4rem; cursor: pointer;
   color: var(--encre-3); font-size: 0.76rem; list-style: none;

@@ -315,6 +315,12 @@ export function createApiV1(): express.Router {
         sortieStructuree: etatIa.sortieStructuree,
         ...(etatIa.raison ? { raison: etatIa.raison } : {}),
       },
+      // Lecture des images : distinct de la génération d'images. Sans ce
+      // drapeau, l'interface laissait croire qu'une photo était analysée.
+      lectureImages: {
+        ok: etatIa.image,
+        ...(etatIa.image ? {} : { raison: 'Aucun moteur configuré ne peut lire les images.' }),
+      },
       recherche: {
         ok: etatIa.sources,
         ...(etatIa.sources ? {} : { raison: 'Aucun moteur de recherche configuré.' }),
@@ -624,6 +630,7 @@ export function createApiV1(): express.Router {
         texte: string,
         statut: StatutMessage,
         erreur?: string,
+        sourcesWeb?: Array<{ titre: string; url: string; extrait: string }>,
       ): Promise<Message> =>
         r.donnees!.ajouterMessage({
           id: nouvelId('msg'),
@@ -634,6 +641,7 @@ export function createApiV1(): express.Router {
           cree: new Date().toISOString(),
           meta: {
             ...(erreur ? { erreur } : {}),
+            ...(sourcesWeb && sourcesWeb.length ? { sourcesWeb } : {}),
             memoiresUtilisees: ctx.memoiresUtilisees,
             ...(ctx.references.length ? { references: ctx.references } : {}),
             ...(savoir?.avertissements.length ? { avertissementsSavoir: savoir.avertissements } : {}),
@@ -667,16 +675,17 @@ export function createApiV1(): express.Router {
         try {
           const rep = await serviceIa.genererEnStream(
             modeEffectif,
-            { messages: messagesModele, system: ctx.system, langue },
+            { messages: messagesModele, system: ctx.system, langue, recherche: modeEffectif === 'recherche' },
             (morceau) => envoyer('chunk', { texte: morceau }),
             controle.signal,
             journal,
           );
-          const message = await enregistrerReponse(rep.texte, 'genere');
+          const message = await enregistrerReponse(rep.texte, 'genere', undefined, rep.sources);
           envoyer('done', {
             message: messagePublic(messageUser),
             reponse: messagePublic(message),
             references: ctx.references,
+            sourcesWeb: rep.sources ?? [],
           });
           await r.donnees!.enregistrerEvenement({
             id: nouvelId('evt'),
@@ -707,10 +716,10 @@ export function createApiV1(): express.Router {
       try {
         const rep = await serviceIa.generer(
           modeEffectif,
-          { messages: messagesModele, system: ctx.system, langue },
+          { messages: messagesModele, system: ctx.system, langue, recherche: modeEffectif === 'recherche' },
           journal,
         );
-        const message = await enregistrerReponse(rep.texte, 'genere');
+        const message = await enregistrerReponse(rep.texte, 'genere', undefined, rep.sources);
         await r.donnees!.enregistrerEvenement({
           id: nouvelId('evt'),
           genre: 'chat',
@@ -721,6 +730,7 @@ export function createApiV1(): express.Router {
           message: messagePublic(messageUser),
           reponse: messagePublic(message),
           references: ctx.references,
+          sourcesWeb: rep.sources ?? [],
         });
       } catch (e) {
         const err = messageErreur(e, modeEffectif);

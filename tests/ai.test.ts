@@ -17,6 +17,7 @@ import { FournisseurGemini } from '../server/ai/providers/gemini';
 import { FournisseurGroq } from '../server/ai/providers/groq';
 import { FournisseurOpenRouter } from '../server/ai/providers/openrouter';
 import { FournisseurMock } from '../server/ai/providers/mock';
+import { FournisseurCompatOpenAi } from '../server/ai/providers/openai-compat';
 import { executerAvecRepli } from '../server/ai/fallback';
 import * as serviceIa from '../server/ai/service';
 import { reinitialiserRegistre, candidatsPour, desactiverFournisseur } from '../server/ai/registre';
@@ -830,5 +831,138 @@ describe('Erreurs fournisseur — ne jamais confondre deux causes', () => {
     for (const statut of [400, 401, 403, 404, 429, 500, 503, 504]) {
       assert.doesNotMatch(erreurDepuisStatut(statut).message, /key=|api[_-]?key|sk-|xkeysib/i);
     }
+  });
+});
+
+/* ── Recherche réelle dans le chat, et images réellement transmises ── */
+
+describe('Chat : recherche Google et lecture des images', () => {
+  test('Gemini : le mode recherche attache l’outil et remonte les pages citées', async () => {
+    let vuOutils: unknown = null;
+    const s = await stub((req, res, corps) => {
+      vuOutils = (corps as { tools?: unknown }).tools ?? null;
+      if (typeof req.url === 'string' && req.url.includes('streamGenerateContent')) {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+        res.write(
+          `data: ${JSON.stringify({
+            candidates: [
+              {
+                content: { parts: [{ text: 'D’après ' }] },
+                groundingMetadata: {
+                  groundingChunks: [{ web: { uri: 'https://exemple.bj/a', title: 'A' } }],
+                },
+              },
+            ],
+          })}\n\n`,
+        );
+        res.write(
+          `data: ${JSON.stringify({
+            candidates: [
+              {
+                content: { parts: [{ text: 'la source.' }] },
+                groundingMetadata: {
+                  groundingChunks: [
+                    { web: { uri: 'https://exemple.bj/a', title: 'A (doublon)' } },
+                    { web: { uri: 'https://exemple.bj/b' } },
+                    { web: {} },
+                  ],
+                },
+              },
+            ],
+          })}\n\n`,
+        );
+        res.end();
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          candidates: [
+            {
+              content: { parts: [{ text: 'Réponse sourcée.' }] },
+              groundingMetadata: {
+                groundingChunks: [{ web: { uri: 'https://exemple.bj/a', title: 'A' } }],
+              },
+            },
+          ],
+        }),
+      );
+    });
+    stubs.push(s);
+    purgerEnv();
+    process.env.GEMINI_API_KEY = 'cle-test';
+    process.env.GEMINI_API_BASE = s.url;
+    reinitialiserRegistre();
+    const f = new FournisseurGemini();
+
+    // Sans recherche : aucun outil n'est attaché (aucun coût de grounding).
+    await f.generateResponse(requeteTest);
+    assert.equal(vuOutils, null);
+
+    const rep = await f.generateResponse({ ...requeteTest, recherche: true });
+    assert.deepEqual(vuOutils, [{ google_search: {} }]);
+    assert.equal(rep.sources?.length, 1);
+    assert.equal(rep.sources?.[0].url, 'https://exemple.bj/a');
+
+    let flux = '';
+    const rep2 = await f.streamResponse({ ...requeteTest, recherche: true }, (t) => (flux += t));
+    assert.equal(flux, 'D’après la source.');
+    // Dédupliqué, et une URL absente n'est jamais inventée.
+    assert.deepEqual(
+      rep2.sources?.map((x) => x.url),
+      ['https://exemple.bj/a', 'https://exemple.bj/b'],
+    );
+    purgerEnv();
+  });
+
+  test('OpenAI-compatible : l’image part au format officiel, pas dans un champ ignoré', async () => {
+    let corpsVu: Record<string, unknown> | null = null;
+    const s = await stub((_req, res, corps) => {
+      corpsVu = corps;
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(reponseOpenAi('Je vois un chat.'));
+    });
+    stubs.push(s);
+    const f = new FournisseurCompatOpenAi({
+      id: 'essai',
+      modele: () => 'modele-vision',
+      cle: () => 'cle-test',
+      base: () => s.url,
+      structure: 'json_object',
+      capacites: {
+        texte: true,
+        streaming: false,
+        imagesEntree: true,
+        generationImages: false,
+        sortieStructuree: false,
+        outils: false,
+        audio: false,
+        embeddings: false,
+        code: false,
+        sources: false,
+      },
+    });
+
+    const rep = await f.generateResponse({
+      messages: [
+        {
+          role: 'user',
+          content: 'Que vois-tu ?',
+          images: [{ mime: 'image/jpeg', data: 'QUJD' }],
+        },
+      ],
+    });
+    assert.equal(rep.texte, 'Je vois un chat.');
+    const messages = (corpsVu as unknown as { messages: Array<Record<string, unknown>> }).messages;
+    const contenu = messages[0].content as Array<Record<string, unknown>>;
+    assert.ok(Array.isArray(contenu), 'le contenu doit être un tableau de parties');
+    assert.deepEqual(contenu[0], { type: 'text', text: 'Que vois-tu ?' });
+    assert.deepEqual(contenu[1], {
+      type: 'image_url',
+      image_url: { url: 'data:image/jpeg;base64,QUJD' },
+    });
+    // L'ancien champ fantôme ne doit plus exister.
+    assert.equal((messages[0] as Record<string, unknown>).images, undefined);
+    await s.fermer();
   });
 });
