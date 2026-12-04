@@ -6,34 +6,40 @@
    ============================================================ */
 
 :root {
-  /* Couleurs — dérivées du logo officiel */
-  --lime: #a5e838;
-  --vert: #43bc2c;
-  --vert-profond: #2f9420;
-  --or: #eacb37;
-  --or-doux: #f4e07a;
-  --feu: #ff790d;
-  --feu-profond: #e85d00;
+  /* Couleurs — une encre, un papier, UN accent.
+     Le logo porte ses trois teintes ; l'interface n'en reprend qu'une, en
+     sourdine. Les anciens noms restent (des règles de composants les
+     utilisent) mais pointent désormais vers des valeurs éteintes : plus de
+     vert fluo, plus d'orange vif, plus de dégradé arc-en-ciel. */
+  --vert: #2f6b4b;          /* accent principal — vert profond, mat */
+  --vert-profond: #1f4a34;
+  --lime: #7f9c88;          /* ancien vert acide → sauge */
+  --or: #7f6529;            /* laiton lisible sur papier (4,8:1) */
+  --or-doux: #c9b37f;       /* laiton clair, décoratif et fonds sombres */
+  --feu: #96513a;           /* ancien orange → terre cuite */
+  --feu-profond: #7c3f2c;
 
-  --encre: #12211b;
-  --encre-2: #244034;
-  --encre-3: #4a6459;
-  --ivoire: #fbfaf5;
-  --papier: #fffdf8;
-  --brume: #eceade;
-  --brume-2: #e2dfd0;
+  --encre: #131b16;
+  --encre-2: #33463c;
+  --encre-3: #5d6f63;
+  --ivoire: #f1efe7;        /* pierre chaude, moins jaune */
+  --papier: #f8f7f1;
+  --brume: #e5e2d6;
+  --brume-2: #d6d3c4;
 
-  /* Le ruban — le dégradé signature */
-  --ruban: linear-gradient(100deg, var(--lime) 0%, var(--vert) 22%, var(--or) 55%, var(--feu) 100%);
-  --ruban-inverse: linear-gradient(100deg, var(--feu) 0%, var(--or) 45%, var(--vert) 78%, var(--lime) 100%);
+  /* Le ruban n'est plus un arc-en-ciel : deux verts et un laiton, en
+     dégradé à peine perceptible. Utilisé comme filet, jamais comme fond. */
+  --ruban: linear-gradient(100deg, #1f4a34 0%, #2f6b4b 62%, #7f9c88 100%);
+  --ruban-inverse: linear-gradient(100deg, #7f9c88 0%, #2f6b4b 40%, #1f4a34 100%);
 
   /* Mouvement soie */
   --soie: cubic-bezier(0.22, 1, 0.36, 1);
   --soie-lente: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --ombre-douce: 0 24px 60px -28px rgba(18, 33, 27, 0.22);
-  --ombre-flottante: 0 40px 90px -30px rgba(18, 33, 27, 0.32);
-  --rayon-l: 32px;
+  /* Ombres : un filet, pas un halo */
+  --ombre-douce: 0 1px 0 rgba(19, 27, 22, 0.05), 0 18px 40px -36px rgba(19, 27, 22, 0.35);
+  --ombre-flottante: 0 1px 0 rgba(19, 27, 22, 0.06), 0 30px 60px -44px rgba(19, 27, 22, 0.4);
+  --rayon-l: 16px;
 
   --font-titre: 'Fraunces', 'Georgia', serif;
   --font-texte: 'Manrope', 'Helvetica Neue', sans-serif;
@@ -83,14 +89,14 @@ button {
 }
 
 ::selection {
-  background: var(--or);
+  background: rgba(47, 107, 75, 0.22);
   color: var(--encre);
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--feu);
+  outline: 2px solid var(--vert);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 /* ---------- Typographie sculpturale ---------- */
@@ -110,10 +116,10 @@ button {
 .display-xxl {
   font-family: var(--font-titre);
   font-weight: 380;
-  font-size: clamp(3.1rem, 8.6vw, 7.2rem);
-  line-height: 1.06;
-  letter-spacing: -0.028em;
-  font-variation-settings: 'SOFT' 40, 'WONK' 1;
+  font-size: clamp(2.9rem, 7.6vw, 6.4rem);
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'SOFT' 18, 'WONK' 0;
 }
 
 .display-xl {
@@ -145,10 +151,9 @@ button {
 .italique-vif {
   font-style: italic;
   font-weight: 340;
-  background: var(--ruban);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  /* --accent-titre est redéfini sur les fonds sombres (galerie, pied,
+     thème nuit) : le mot accentué reste lisible partout. */
+  color: var(--accent-titre, var(--vert-profond));
   padding-right: 0.06em;
 }
 
@@ -221,15 +226,13 @@ button {
 }
 
 .btn-ruban {
-  background: var(--ruban);
-  background-size: 160% 100%;
-  background-position: 0% 0;
-  color: var(--encre);
-  box-shadow: 0 18px 40px -18px rgba(255, 121, 13, 0.55);
+  background: var(--encre);
+  color: var(--papier);
+  box-shadow: none;
 }
 
 .btn-ruban:hover {
-  background-position: 100% 0;
+  background: var(--vert-profond);
 }
 
 .btn-ligne {
@@ -287,9 +290,9 @@ button {
 }
 
 .nav.scrolled {
-  background: rgba(251, 250, 245, 0.86);
-  backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: 0 1px 0 rgba(18, 33, 27, 0.08);
+  background: rgba(248, 247, 241, 0.9);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgba(19, 27, 22, 0.1);
 }
 
 .nav-interieur {
@@ -322,9 +325,9 @@ button {
   left: 0;
   bottom: -2px;
   width: 100%;
-  height: 2.5px;
-  border-radius: 2px;
-  background: var(--ruban);
+  height: 1px;
+  border-radius: 0;
+  background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.5s var(--soie);
@@ -383,10 +386,9 @@ button {
   top: -120px;
   background: radial-gradient(
     circle at 55% 45%,
-    rgba(234, 203, 55, 0.24),
-    rgba(165, 232, 56, 0.13) 38%,
-    rgba(255, 121, 13, 0.08) 62%,
-    transparent 72%
+    rgba(47, 107, 75, 0.13),
+    rgba(47, 107, 75, 0.05) 45%,
+    transparent 70%
   );
   pointer-events: none;
 }
@@ -856,7 +858,7 @@ button {
   width: 2px;
   height: 52px;
   border-radius: 2px;
-  background: linear-gradient(var(--vert), var(--or), var(--feu));
+  background: linear-gradient(var(--vert), rgba(47, 107, 75, 0.15));
   overflow: hidden;
   position: relative;
 }
@@ -917,6 +919,8 @@ button {
 
 /* ---------- Galerie Studio (piste horizontale) ---------- */
 .galerie-section {
+  --accent-titre: #a9c7b3;
+  --or: #c9b37f;
   position: relative;
   background: var(--encre);
   color: var(--papier);
@@ -929,9 +933,8 @@ button {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(900px 420px at 85% 10%, rgba(255, 121, 13, 0.17), transparent 60%),
-    radial-gradient(760px 420px at 8% 88%, rgba(67, 188, 44, 0.15), transparent 60%),
-    radial-gradient(620px 360px at 50% 50%, rgba(234, 203, 55, 0.1), transparent 65%);
+    radial-gradient(900px 420px at 85% 10%, rgba(127, 156, 136, 0.1), transparent 62%),
+    radial-gradient(760px 420px at 8% 88%, rgba(47, 107, 75, 0.14), transparent 62%);
   pointer-events: none;
 }
 
@@ -1388,8 +1391,12 @@ button {
   top: 0;
   left: 0;
   right: 0;
-  height: 7px;
-  background: var(--ruban);
+  height: 2px;
+  background: var(--vert);
+}
+
+.cta-panneau {
+  border-radius: 4px;
 }
 
 .cta-panneau::after {
@@ -1400,7 +1407,7 @@ button {
   left: 50%;
   top: -320px;
   transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(234, 203, 55, 0.2), rgba(255, 121, 13, 0.08) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(127, 156, 136, 0.12), transparent 68%);
   pointer-events: none;
 }
 
@@ -1428,6 +1435,8 @@ button {
 
 /* ---------- Pied de page ---------- */
 .pied {
+  --accent-titre: #a9c7b3;
+  --or: #c9b37f;
   background: var(--encre);
   color: rgba(255, 253, 248, 0.78);
   padding: 2.7rem 0 2.2rem;
@@ -2067,17 +2076,262 @@ button {
   }
 }
 
+
+/* ============================================================
+   AFFINAGE ÉDITORIAL — une encre, un papier, un accent
+   Couche de finition : elle ne supprime rien, elle éteint. Moins de
+   couleurs, moins de halos, moins de rayons : la page doit ressembler à
+   une revue imprimée, pas à une carte de vœux générée.
+   ============================================================ */
+
+/* --- Logo : le fichier officiel reste intact, sa présentation s'éteint --- */
+.intro-logo-boite,
+.scene-cadre {
+  border-radius: 14px;
+  box-shadow: 0 1px 0 rgba(19, 27, 22, 0.08), 0 34px 80px -58px rgba(19, 27, 22, 0.55);
+}
+
+.intro-logo-boite {
+  box-shadow: 0 1px 0 rgba(19, 27, 22, 0.08), 0 40px 90px -60px rgba(19, 27, 22, 0.5);
+}
+
+.intro-logo-boite img,
+.scene-cadre img,
+.pied-marque img {
+  filter: saturate(0.78) brightness(0.9) contrast(1.03);
+}
+
+/* Le balayage lumineux sur le logo : presque rien, et jamais un miroir. */
+.intro-balayage {
+  opacity: 0.18;
+}
+
+.scene-halo {
+  background: radial-gradient(circle at 50% 42%, rgba(47, 107, 75, 0.12), transparent 62%);
+}
+
+.scene-legende {
+  border-radius: 3px;
+  background: rgba(248, 247, 241, 0.95);
+  border: 1px solid var(--brume-2);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.scene-legende::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  background: var(--vert);
+}
+
+/* --- Index éditorial : remplace le défilé de mots et le mur de logos --- */
+.index-editorial {
+  border-top: 1px solid var(--brume-2);
+  border-bottom: 1px solid var(--brume-2);
+  background: var(--papier);
+}
+
+.index-editorial-int {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.7rem 2.4rem;
+  padding: 1.05rem 0;
+}
+
+.index-etiquette {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--encre-3);
+}
+
+.index-mots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.9rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.index-mots li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-titre);
+  font-size: clamp(1rem, 1.5vw, 1.22rem);
+  font-weight: 380;
+  color: var(--encre-2);
+}
+
+.index-num {
+  font-family: var(--font-texte);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--or);
+}
+
+/* --- Kicker : un filet d'accent, plus de vert fluo en capitales --- */
+.kicker {
+  color: var(--encre-3);
+  letter-spacing: 0.2em;
+}
+
+.kicker::before {
+  content: '';
+  width: 26px;
+  height: 1px;
+  background: var(--vert);
+  flex-shrink: 0;
+}
+
+/* --- Titres : la couleur ne porte plus le sens, la typographie le fait --- */
+.display-xxl,
+.display-xl,
+.display-lg {
+  font-variation-settings: 'SOFT' 18, 'WONK' 0;
+}
+
+.display-xxl {
+  letter-spacing: -0.032em;
+}
+
+.sous-titre {
+  max-width: 44ch;
+  color: var(--encre-3);
+}
+
+/* --- Boutons : deux formes, pas quatre --- */
+.btn {
+  border-radius: 4px;
+  letter-spacing: 0.01em;
+}
+
+.btn:hover {
+  transform: none;
+}
+
+.btn-ruban:hover,
+.btn-encre:hover {
+  color: var(--papier);
+}
+
+.btn-ligne {
+  border-width: 1px;
+  border-color: rgba(19, 27, 22, 0.28);
+}
+
+/* --- Étapes du fil : des chiffres, pas des pastilles lumineuses --- */
+.etape-num {
+  color: var(--encre-3);
+}
+
+.etape-motif {
+  opacity: 0.55;
+}
+
+.fil-noeud-halo {
+  opacity: 0.18;
+}
+
+/* --- Capacités : lignes de revue --- */
+.capacite:hover {
+  background: transparent;
+}
+
+.capacite-index {
+  color: var(--or);
+  font-style: normal;
+}
+
+.capacite-mots span {
+  border: 1px solid var(--brume-2);
+  background: transparent;
+  color: var(--encre-3);
+  border-radius: 2px;
+}
+
+/* --- Galerie : des tirages, pas des cartes flottantes --- */
+.galerie-carte {
+  border-radius: 4px;
+  background: transparent;
+  border-color: rgba(255, 253, 248, 0.16);
+}
+
+.galerie-carte:hover {
+  background: rgba(255, 253, 248, 0.04);
+  border-color: rgba(255, 253, 248, 0.32);
+}
+
+.carte-apercu {
+  border-radius: 2px;
+}
+
+.carte-apercu > img {
+  filter: saturate(0.82) contrast(1.02);
+}
+
+/* --- Tarifs : des colonnes, pas des cartes cadeaux --- */
+.plan {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.plan:hover {
+  box-shadow: none;
+  border-color: var(--encre-3);
+}
+
+.plan-vedette {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.plan-vedette::before {
+  height: 2px;
+  border-radius: 0;
+  background: var(--vert);
+}
+
+/* --- Pied de page : un filet, pas un drapeau --- */
+.pied::before {
+  height: 1px;
+  background: rgba(255, 253, 248, 0.18);
+}
+
+.pied {
+  padding-top: 2.4rem;
+}
+
+/* --- Ce que le site n'affiche plus : les bandeaux défilants --- */
+.bandeau,
+.logos-ia {
+  display: none;
+}
+
 /* ============================================================
    THÈME SOMBRE — la nuit du ruban (en fin de feuille : prioritaire)
    ============================================================ */
 [data-theme='dark'] {
-  --ivoire: #0d1712;
-  --papier: #13211a;
-  --brume: #24352b;
-  --brume-2: #2e4236;
-  --encre: #f2f1e9;
-  --encre-2: #d3d7ce;
-  --encre-3: #9ba79e;
+  --accent-titre: #a9c7b3;
+  --ivoire: #0c1310;
+  --papier: #121b17;
+  --brume: #1e2a24;
+  --brume-2: #2a3a31;
+  --encre: #eeede4;
+  --encre-2: #cdd4cc;
+  --encre-3: #9aa79d;
+  /* Sur fond sombre, l'accent doit s'éclaircir pour rester lisible —
+     la teinte, elle, ne change pas. */
+  --vert: #8fae9b;
+  --vert-profond: #a9c7b3;
+  --lime: #9db4a3;
+  --or: #c9b37f;
+  --feu: #b0705a;
   --ombre-douce: 0 24px 60px -28px rgba(0, 0, 0, 0.55);
   --ombre-flottante: 0 40px 90px -30px rgba(0, 0, 0, 0.65);
 }
@@ -2152,7 +2406,7 @@ button {
 .auth-film,
 .intro,
 .intro-rideau {
-  background: #12211b;
+  background: #131b16;
 }
 
 .bandeau,
@@ -2160,16 +2414,16 @@ button {
 .pied,
 .auth-film,
 .intro {
-  color: #fffdf8;
+  color: #f8f7f1;
 }
 
 .pied-marque {
-  color: #fffdf8;
+  color: #f8f7f1;
 }
 
 .plan-vedette {
-  background: #12211b;
-  color: #fffdf8;
+  background: #131b16;
+  color: #f8f7f1;
 }
 
 /* ---------- Commandes nav (thème + langue) ---------- */
@@ -2691,7 +2945,7 @@ button {
 }
 
 [data-theme='dark'] .form-erreur {
-  color: #f2f1e9;
+  color: #eeede4;
   background: rgba(255, 121, 13, 0.16);
 }
 
@@ -2959,8 +3213,7 @@ button {
 .chat-message.assistant .chat-bulle {
   background: var(--papier);
   border: 1px solid var(--brume);
-  border-left: 3px solid transparent;
-  border-image: linear-gradient(180deg, #a5e838, #eacb37, #ff790d) 1;
+  border-left: 2px solid var(--vert);
   border-bottom-left-radius: 6px;
 }
 
@@ -3055,8 +3308,8 @@ button {
   justify-content: center;
   gap: 0.8em;
   padding: 0.55rem 1.2rem;
-  background: linear-gradient(90deg, rgba(234, 203, 55, 0.96), rgba(255, 121, 13, 0.92));
-  color: #12211b;
+  background: var(--or-doux);
+  color: #2b2410;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -3067,7 +3320,7 @@ button {
   cursor: pointer;
   border: 1px solid rgba(18, 33, 27, 0.45);
   background: rgba(255, 253, 248, 0.65);
-  color: #12211b;
+  color: #131b16;
   border-radius: 999px;
   padding: 0.35em 1em;
   font-family: var(--font-corps);
@@ -3600,12 +3853,12 @@ button {
 
 [data-theme='dark'] .btn-google {
   background: transparent;
-  color: #f2f1e9;
+  color: #eeede4;
   border-color: rgba(242, 241, 233, 0.3);
 }
 
 [data-theme='dark'] .btn-google:hover {
-  border-color: #f2f1e9;
+  border-color: #eeede4;
   background: transparent;
 }
 
@@ -3880,7 +4133,7 @@ button {
   height: 36px;
   border-radius: 50%;
   background: var(--ruban);
-  color: #fffdf8;
+  color: #f8f7f1;
   font-weight: 800;
   font-size: 0.95rem;
   display: inline-flex;
@@ -4244,10 +4497,7 @@ button {
 }
 
 .italique-vif.accent2 {
-  background: linear-gradient(100deg, var(--vert) 0%, var(--vert-profond) 60%, var(--lime) 115%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--accent-titre, var(--vert-profond));
 }
 
 .accueil-sous {
@@ -4360,8 +4610,8 @@ button {
   height: 42px;
   border-radius: 50%;
   border: none;
-  background: linear-gradient(135deg, var(--or) 0%, var(--feu) 100%);
-  color: #fffdf8;
+  background: var(--vert);
+  color: var(--papier);
   font-size: 0.95rem;
   display: inline-flex;
   align-items: center;
@@ -6038,14 +6288,14 @@ button:disabled,
     padding: 0;
     border: none;
     background: #fff;
-    color: #12211b;
+    color: #131b16;
   }
   .md-bloc-code {
     background: #f4f4f0;
   }
   .md-bloc-code code,
   .md-bloc-code-barre {
-    color: #12211b;
+    color: #131b16;
   }
 }
 

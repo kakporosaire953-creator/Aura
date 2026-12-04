@@ -797,16 +797,16 @@ const contentFr: Content = {
     skip: 'Passer',
   },
   hero: {
-    kicker: "Plateforme d'intelligence artificielle",
+    kicker: "Espace de travail — pas un chatbot de plus",
     ligne1: "De l'idée",
     ligne2avant: 'au',
     ligne2italique: 'résultat',
     sous:
       "Conversation, recherche sourcée, création et exécution — un seul fil de pensée qui mène du prompt au livrable. L'IA qui travaille vraiment avec vous.",
-    cta1: "Commencer l'expérience",
+    cta1: 'Créer mon espace',
     cta2: 'Voir la galerie',
     energie:
-      "Vert pour l'idée qui pousse. Or pour la valeur créée. Orange pour l'énergie qui livre.",
+      "Pensé d’abord pour le Bénin et l’Afrique de l’Ouest — sans fermer la porte au reste du monde.",
     legende: "La sculpture vivante d'Aura",
     scroll: 'Défiler',
   },
@@ -1724,16 +1724,16 @@ const contentEn: Content = {
     skip: 'Skip',
   },
   hero: {
-    kicker: 'Artificial intelligence platform',
+    kicker: 'A workspace — not another chatbot',
     ligne1: 'From idea',
     ligne2avant: 'to',
     ligne2italique: 'result',
     sous:
       'Conversation, sourced research, creation and execution — a single train of thought from prompt to deliverable. AI that truly works with you.',
-    cta1: 'Start the experience',
+    cta1: 'Create my workspace',
     cta2: 'See the gallery',
     energie:
-      'Green for the idea that grows. Gold for the value created. Orange for the energy that delivers.',
+      'Designed first for Benin and West Africa — without closing the door to the rest of the world.',
     legende: "Aura's living sculpture",
     scroll: 'Scroll',
   },
