@@ -1,0 +1,15 @@
+[project]
+name = "aura-compagnon"
+version = "0.1.0"
+description = "Agent vocal local d'AURA (LiveKit Agents + Gemini Live)"
+requires-python = ">=3.11"
+dependencies = [
+  # Le plugin Google apporte Gemini Live (voix et vision).
+  "livekit-agents[google]>=1.0",
+  "python-dotenv>=1.0",
+  # Recherche web gratuite, sans clé.
+  "ddgs>=6.0",
+]
+
+[tool.uv]
+# `uv sync` crée .venv et installe le tout.
