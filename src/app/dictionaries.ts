@@ -613,7 +613,22 @@ export interface Content {
     modeVocalRefus: string;
     modeVocalErreur: string;
     modeVocalSilence: string;
+    modeVocalReseau: string;
+    modeVocalMicro: string;
+    modeVocalPret: string;
     modeVocalIndisponible: string;
+    captureTitre: string;
+    captureCamera: string;
+    captureEcran: string;
+    capturePrendre: string;
+    captureAide: string;
+    captureEnCours: string;
+    captureRefus: string;
+    captureIndisponible: string;
+    captureErreur: string;
+    nonConserver: string;
+    nonConserverAide: string;
+    imageNonConservee: string;
     confirmer: string;
     annuler: string;
     reessayer: string;
@@ -1607,6 +1622,24 @@ const contentFr: Content = {
     modeVocalRefus: 'Micro refusé. Autorisez-le dans le navigateur, puis réessayez.',
     modeVocalErreur: 'La reconnaissance vocale s’est arrêtée. Touchez le micro pour reprendre.',
     modeVocalSilence: 'Je n’entends rien. Touchez le micro pour reprendre.',
+    modeVocalReseau:
+      'La reconnaissance vocale du navigateur n’a pas joint son service. Vérifiez la connexion, puis réessayez.',
+    modeVocalMicro: 'Aucun micro n’a été trouvé sur cet appareil.',
+    modeVocalPret: 'Mode vocal activé. Je vous écoute.',
+    captureTitre: 'Prendre une image',
+    captureCamera: 'Caméra',
+    captureEcran: 'Écran',
+    capturePrendre: 'Prendre',
+    captureAide:
+      'L’image part avec votre message, une seule fois. Rien n’est filmé en continu et la caméra s’éteint dès la photo prise.',
+    captureEnCours: 'Capture en cours',
+    captureRefus:
+      'Accès refusé. Autorisez la caméra (ou le partage d’écran) dans le navigateur, puis réessayez.',
+    captureIndisponible: 'Ce navigateur ne fournit pas la capture demandée.',
+    captureErreur: 'La capture s’est arrêtée. Rouvrez le panneau pour réessayer.',
+    nonConserver: 'Ne pas conserver l’image',
+    nonConserverAide: 'Elle sert à cette réponse, puis n’est pas enregistrée.',
+    imageNonConservee: 'Image non conservée',
     modeVocalIndisponible:
       'Ce navigateur ne fournit pas la reconnaissance vocale. La dictée et le mode vocal restent indisponibles ici ; le clavier fonctionne normalement.',
     
@@ -2537,6 +2570,23 @@ const contentEn: Content = {
     modeVocalRefus: 'Microphone refused. Allow it in the browser, then try again.',
     modeVocalErreur: 'Voice recognition stopped. Tap the microphone to resume.',
     modeVocalSilence: 'I can’t hear anything. Tap the microphone to resume.',
+    modeVocalReseau:
+      'The browser’s speech service could not be reached. Check the connection, then try again.',
+    modeVocalMicro: 'No microphone was found on this device.',
+    modeVocalPret: 'Voice mode on. I’m listening.',
+    captureTitre: 'Take a picture',
+    captureCamera: 'Camera',
+    captureEcran: 'Screen',
+    capturePrendre: 'Capture',
+    captureAide:
+      'The image goes with your message, once. Nothing is recorded continuously, and the camera turns off as soon as the picture is taken.',
+    captureEnCours: 'Capturing',
+    captureRefus: 'Access denied. Allow the camera (or screen sharing) in the browser, then try again.',
+    captureIndisponible: 'This browser does not provide the requested capture.',
+    captureErreur: 'The capture stopped. Reopen the panel to try again.',
+    nonConserver: 'Do not keep the image',
+    nonConserverAide: 'It is used for this reply, then not saved.',
+    imageNonConservee: 'Image not kept',
     modeVocalIndisponible:
       'This browser does not provide speech recognition. Dictation and voice mode are unavailable here; the keyboard works as usual.',
     

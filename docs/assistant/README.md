@@ -253,6 +253,20 @@ Analyse, verdicts, coûts. **Livré avec ce fichier.**
   lui-même. C'est un choix de fiabilité, pas un oubli.
 - **Trois écoutes muettes d'affilée** arrêtent la relance automatique et
   affichent une consigne au lieu de tourner dans le vide.
+- **La phrase provisoire est utilisée** : Chrome termine parfois l'écoute
+  sans jamais marquer de résultat « final ». Sans ce repli, la phrase
+  entendue était jetée et le mode semblait ne rien faire — c'était le défaut
+  principal signalé après la mise en ligne.
+- **Chien de garde sur la lecture** : si le navigateur oublie de signaler la
+  fin d'une phrase, la file reprend au bout d'un délai calculé (6 s à 2 min)
+  au lieu de se bloquer définitivement.
+- **Ce que le micro entend s'affiche** dans le bandeau, en direct : la preuve
+  visible que la capture fonctionne, avant même l'envoi.
+- **Phrase d'accueil** au démarrage (« Mode vocal activé. Je vous écoute. ») :
+  elle prouve que le son sort, et libère la synthèse sur les navigateurs qui
+  l'exigent.
+- **Pannes distinguées** : micro refusé, micro absent, service vocal
+  injoignable, silence — quatre messages différents au lieu d'un seul.
 - **Zéro secret, zéro coût, aucune donnée audio chez AURA** : le navigateur
   transcrit, seul le texte rejoint le serveur. Un bandeau le rappelle.
 - **Firefox** : pas de reconnaissance vocale ⇒ aucun bouton n'est affiché
@@ -265,10 +279,20 @@ Analyse, verdicts, coûts. **Livré avec ce fichier.**
 - **Non vérifié ici** : le rendu audio réel, l'autorisation micro et la
   qualité de reconnaissance — cela demande un vrai navigateur.
 
-### Phase 2 — Yeux (caméra et écran)
-- Capture à la demande, une image par question, option « ne pas conserver ».
-- Critères : une photo de document est lue et résumée ; l'écran partagé est
-  décrit ; aucune image n'est stockée quand l'option est décochée.
+### Phase 2 — Yeux ✅ **implémenté** (caméra et écran, 0 €)
+- Bouton caméra dans le composeur → panneau avec deux onglets : **Caméra**
+  et **Écran** (`getUserMedia` / `getDisplayMedia`).
+- **Une image par capture**, réduite à 1280 px, JPEG 82 %, fond clair.
+- **Le flux est coupé** dès la photo prise, à la fermeture, au changement
+  d'onglet ou si le navigateur met fin au partage.
+- **Témoin visible** « Capture en cours » pendant toute la durée du flux.
+- **Option « Ne pas conserver l'image »** : l'image part au modèle, puis
+  seule une mention reste dans la conversation (`piecesEphemeres`).
+  Vérifié côté serveur : aucune donnée base64 n'est enregistrée.
+- Refus, absence d'API, partage interrompu : messages distincts, jamais de
+  panneau figé sur une vidéo noire.
+- **Non vérifié ici** : l'image réelle produite par une caméra et la qualité
+  de lecture par le modèle — cela demande un navigateur et un appareil.
 
 ### Phase 3 — Outils sur le KV (notes, agenda, brouillons)
 - Trois outils serveur, avec confirmation avant écriture et journal visible.

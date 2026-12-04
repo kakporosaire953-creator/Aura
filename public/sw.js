@@ -17,11 +17,14 @@
  * site, sans en-tête `Service-Worker-Allowed` particulier.
  */
 
-const VERSION = 'aura-1';
+const VERSION = 'aura-2';
 const COQUE = `aura-coque-${VERSION}`;
 const PAGES = `aura-pages-${VERSION}`;
 const PAGES_MAX = 12;
-const DELAI_RESEAU = 6000;
+// 12 s, et non 6 : sur un réseau mobile lent, couper trop tôt servait une
+// page en cache — donc une ancienne version de l'application, où les
+// nouveautés semblaient absentes alors qu'elles étaient déployées.
+const DELAI_RESEAU = 12000;
 
 /** Ce sans quoi l'application ne peut pas démarrer hors ligne. */
 const ESSENTIEL = [

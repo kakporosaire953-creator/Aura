@@ -80,6 +80,8 @@ export function usePiecesJointes(): {
   pieces: PieceJointeChat[];
   erreur: string | null;
   ajouter: (fichiers: FileList | File[]) => Promise<void>;
+  /** Ajoute une image déjà produite (capture caméra ou écran). */
+  ajouterData: (dataUrl: string, nom: string) => void;
   retirer: (i: number) => void;
   vider: () => void;
 } {
@@ -112,6 +114,32 @@ export function usePiecesJointes(): {
     [pieces.length, t],
   );
 
+  const ajouterData = useCallback(
+    (dataUrl: string, nom: string) => {
+      if (!dataUrl.startsWith('data:image/')) {
+        setErreur(t.composeur.imageIllisible);
+        return;
+      }
+      if (pieces.length >= MAX_PIECES) {
+        setErreur(t.composeur.maxImages);
+        return;
+      }
+      setErreur(null);
+      setPieces((p) =>
+        [
+          ...p,
+          {
+            nom: nom.slice(0, 120),
+            type: mimeDe(dataUrl),
+            taille: Math.round((dataUrl.length * 3) / 4),
+            data: dataUrl,
+          },
+        ].slice(0, MAX_PIECES),
+      );
+    },
+    [pieces.length, t],
+  );
+
   const retirer = useCallback((i: number) => {
     setPieces((p) => p.filter((_, idx) => idx !== i));
     setErreur(null);
@@ -122,7 +150,7 @@ export function usePiecesJointes(): {
     setErreur(null);
   }, []);
 
-  return { pieces, erreur, ajouter, retirer, vider };
+  return { pieces, erreur, ajouter, ajouterData, retirer, vider };
 }
 
 export const BoutonJoindre: React.FC<{

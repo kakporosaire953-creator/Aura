@@ -482,6 +482,9 @@ export function createApiV1(): express.Router {
       const estRegeneration = corps.regenerer === true;
 
       const { pieces, erreur: erreurPieces } = validerPieces(corps.piecesJointes);
+      // Conservation des images : par défaut oui (comportement historique),
+      // sauf demande explicite « ne pas conserver ».
+      const conserverImages = corps.conserverImages !== false;
       if (erreurPieces) {
         res.status(400).json({ error: erreurPieces, code: 'pieces-jointes' });
         return;
@@ -547,7 +550,17 @@ export function createApiV1(): express.Router {
           statut: 'envoye',
           cree: maintenant,
           meta: {
-            ...(pieces.length ? { piecesJointes: pieces } : {}),
+            ...(pieces.length
+              ? conserverImages
+                ? { piecesJointes: pieces }
+                : {
+                    piecesEphemeres: pieces.map((p) => ({
+                      nom: p.nom,
+                      type: p.type,
+                      taille: p.taille,
+                    })),
+                  }
+              : {}),
             ...(mode !== 'conversation' ? { mode } : {}),
           },
         });
@@ -601,7 +614,10 @@ export function createApiV1(): express.Router {
         | 'image';
       if (piecesAEnvoyer.length) {
         const dernierUser = [...messagesModele].reverse().find((m) => m.role === 'user');
-        if (dernierUser) dernierUser.images = piecesAEnvoyer.map(imagePourModele);
+        const envoyables = piecesAEnvoyer.filter((p) => Boolean(p.data));
+        if (dernierUser && envoyables.length) {
+          dernierUser.images = envoyables.map(imagePourModele);
+        }
       }
 
       const enregistrerReponse = async (

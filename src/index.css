@@ -5861,6 +5861,7 @@ button:disabled,
   animation: voix-pouls 1.9s ease-in-out infinite;
 }
 .voix-texte { flex: 1; }
+.voix-entendu { font-style: italic; color: var(--encre); }
 .voix-quitter {
   border: 0; padding: 0; background: transparent; cursor: pointer;
   color: var(--orange-profond); font: inherit; font-weight: 700;
@@ -5873,6 +5874,69 @@ button:disabled,
 @media (prefers-reduced-motion: reduce) {
   .chat-vocal-mode.actif[data-etat='ecoute'],
   .voix-bandeau.actif[data-etat='ecoute'] .voix-icone { animation: none; }
+}
+
+/* ── Capture : caméra ou écran, une image, puis on coupe ── */
+.chat-capture {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--verre-trait);
+  background: var(--papier); color: var(--encre-2);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: border-color 0.2s var(--soie), color 0.2s var(--soie);
+}
+.chat-capture:hover:not(:disabled) { border-color: var(--orange); color: var(--orange-profond); }
+.chat-capture:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.conserver-images {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem;
+  margin: 0 0 0.45rem; font-size: 0.78rem; color: var(--encre-2); cursor: pointer;
+}
+.conserver-images input { accent-color: var(--orange); }
+.conserver-images em { font-style: normal; color: var(--encre-3); }
+
+.capture-tete { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+.capture-onglet {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 0.85rem; border: 1px solid var(--verre-trait); border-radius: 3px;
+  background: transparent; color: var(--encre-2); font: inherit; font-size: 0.84rem;
+  cursor: pointer;
+}
+.capture-onglet.actif {
+  border-color: var(--orange); color: var(--orange-profond); font-weight: 700;
+}
+.capture-scene {
+  position: relative; background: #131b16; border-radius: 4px; overflow: hidden;
+  aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+}
+.capture-video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.capture-temoin {
+  position: absolute; left: 0.7rem; top: 0.7rem;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.25rem 0.6rem; border-radius: 3px;
+  background: rgba(19, 27, 22, 0.78); color: #f8f7f1;
+  font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.capture-point {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--orange-clair);
+  animation: voix-pouls 1.9s ease-in-out infinite;
+}
+.capture-erreur {
+  position: absolute; inset: auto 0.8rem 0.8rem;
+  margin: 0; padding: 0.55rem 0.7rem; border-radius: 3px;
+  background: rgba(19, 27, 22, 0.9); color: #f8f7f1; font-size: 0.8rem;
+}
+.capture-aide { margin: 0.7rem 0 0; font-size: 0.8rem; color: var(--encre-3); }
+
+.msg-images-ephemere { gap: 0.5rem; }
+.msg-image-non-conservee {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.4rem 0.7rem; border: 1px dashed var(--brume-2); border-radius: 3px;
+  font-size: 0.78rem; color: var(--encre-3);
+}
+.msg-image-non-conservee em { font-style: normal; color: var(--encre-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .capture-point { animation: none; }
 }
 .chat-lien-historique {
   position: absolute; top: 0.65rem; right: 1.15rem;

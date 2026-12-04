@@ -143,6 +143,8 @@ export async function envoyerMessage(
     stream?: boolean;
     regenerer?: boolean;
     piecesJointes?: PieceJointeChat[];
+    /** false : l'image sert au modèle mais n'est pas enregistrée. */
+    conserverImages?: boolean;
     mode?: ModeChat;
   } = {},
 ): Promise<
@@ -162,6 +164,7 @@ export async function envoyerMessage(
         langue: opts.langue,
         stream: veutStream,
         ...(opts.piecesJointes?.length ? { piecesJointes: opts.piecesJointes } : {}),
+        ...(opts.conserverImages === false ? { conserverImages: false } : {}),
         ...(opts.mode && opts.mode !== 'conversation' ? { mode: opts.mode } : {}),
       }),
       signal: opts.signal,

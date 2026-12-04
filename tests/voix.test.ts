@@ -12,8 +12,14 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { decouperEnPhrases, extrairePhrases, nettoyerPourLecture, FileParole, demarrerEcoute } =
-  await import('../src/app/voix');
+const {
+  decouperEnPhrases,
+  extrairePhrases,
+  nettoyerPourLecture,
+  FileParole,
+  demarrerEcoute,
+  delaiMaxParole,
+} = await import('../src/app/voix');
 
 /* ───────────────────────── Texte pour l'oreille ───────────────────────── */
 
@@ -149,6 +155,20 @@ describe('File de lecture', () => {
     file.terminer();
     assert.equal(fins, 1);
     assert.deepEqual(p.dites, []);
+  });
+});
+
+/* ───────────────────────── Chien de garde ───────────────────────── */
+
+describe('Délai maximal d’une phrase', () => {
+  test('jamais moins de six secondes, même pour un mot', () => {
+    assert.equal(delaiMaxParole('Oui.'), 6000);
+    assert.equal(delaiMaxParole(''), 6000);
+  });
+
+  test('proportionnel au texte, mais borné à deux minutes', () => {
+    assert.equal(delaiMaxParole('a'.repeat(200)), 24_000);
+    assert.equal(delaiMaxParole('a'.repeat(5000)), 120_000);
   });
 });
 

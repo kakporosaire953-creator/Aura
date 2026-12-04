@@ -24,6 +24,8 @@ import {
 } from '../components/ui/composeur';
 import { Icone } from '../components/ui/Icone';
 import { Sources } from '../components/ui/Sources';
+import { Capture } from '../components/ui/Capture';
+import { captureDisponible, capturePossible, ecranDisponible } from '../app/capture';
 
 /**
  * Assistant — conversations persistées côté serveur (API v1), réponses
@@ -68,6 +70,19 @@ const MessageBulle: React.FC<{
           <div className="msg-images">
             {message.meta.piecesJointes.map((p, i) => (
               <img key={`${p.nom}-${i}`} src={p.data} alt={p.nom} loading="lazy" />
+            ))}
+          </div>
+        ) : null}
+        {/* Image envoyée au modèle mais non conservée : on le dit, sans la
+            garder. Un rechargement ne laisse donc aucun aperçu. */}
+        {message.meta?.piecesEphemeres?.length ? (
+          <div className="msg-images msg-images-ephemere">
+            {message.meta.piecesEphemeres.map((p, i) => (
+              <span className="msg-image-non-conservee" key={`${p.nom}-${i}`}>
+                <Icone nom="images" />
+                <span>{t.ws.imageNonConservee}</span>
+                <em>{p.nom}</em>
+              </span>
             ))}
           </div>
         ) : null}
@@ -161,7 +176,16 @@ export const ChatPage: React.FC = () => {
   const [modeVocal, setModeVocal] = useState(false);
   const [etatVoix, setEtatVoix] = useState<EtatVoix>('repos');
   const [voixMessage, setVoixMessage] = useState<string | null>(null);
-  const { pieces, erreur: erreurPieces, ajouter, retirer, vider } = usePiecesJointes();
+  // Ce que le navigateur entend, en direct : la preuve visible que le micro
+  // fonctionne, avant même que la phrase soit envoyée.
+  const [voixPartiel, setVoixPartiel] = useState('');
+  const { pieces, erreur: erreurPieces, ajouter, ajouterData, retirer, vider } =
+    usePiecesJointes();
+  // Capture caméra / écran : panneau fermé par défaut, image conservée par
+  // défaut — l'option « ne pas conserver » est un choix explicite.
+  const [captureOuverte, setCaptureOuverte] = useState(false);
+  const [conserverImages, setConserverImages] = useState(true);
+  const captureDispo = useMemo(() => capturePossible(), []);
   const [mode, setMode] = useState<ModeChat>('conversation');
   const projectIdInitial = useRef<string | null>(null);
   // Garde-fou : l'effet peut être rejoué (StrictMode, navigation) — un seul
@@ -209,10 +233,14 @@ export const ChatPage: React.FC = () => {
     let phraseEnvoyee = false;
     const ecoute = demarrerEcoute({
       langue: lang === 'en' ? 'en-US' : 'fr-FR',
-      onPartiel: () => setEtatVoix('ecoute'),
+      onPartiel: (texte) => {
+        setEtatVoix('ecoute');
+        setVoixPartiel(texte);
+      },
       onFinal: (texte) => {
         phraseEnvoyee = true;
         silencesRef.current = 0;
+        setVoixPartiel('');
         arreterEcoute();
         if (!modeVocalRef.current) return;
         setSaisie(texte);
@@ -220,11 +248,20 @@ export const ChatPage: React.FC = () => {
         void envoyerRef.current(texte);
       },
       onErreur: (code) => {
-        if (code === 'not-allowed' || code === 'service-not-allowed') {
+        // Trois pannes méritent d'arrêter le mode plutôt que de le relancer
+        // en boucle : permission refusée, aucun micro, service injoignable.
+        const arret = (message: string) => {
           modeVocalRef.current = false;
           setModeVocal(false);
           setEtatVoix('repos');
-          setVoixMessage(t.ws.modeVocalRefus);
+          setVoixMessage(message);
+        };
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          arret(t.ws.modeVocalRefus);
+        } else if (code === 'audio-capture') {
+          arret(t.ws.modeVocalMicro);
+        } else if (code === 'network') {
+          arret(t.ws.modeVocalReseau);
         } else if (code !== 'no-speech' && code !== 'aborted') {
           setVoixMessage(t.ws.modeVocalErreur);
         }
@@ -260,6 +297,7 @@ export const ChatPage: React.FC = () => {
     modeVocalRef.current = false;
     setModeVocal(false);
     setEtatVoix('repos');
+    setVoixPartiel('');
     if (relanceRef.current !== null) {
       window.clearTimeout(relanceRef.current);
       relanceRef.current = null;
@@ -287,8 +325,15 @@ export const ChatPage: React.FC = () => {
     silencesRef.current = 0;
     setModeVocal(true);
     setVoixMessage(null);
-    lancerEcoute();
-  }, [lang, t, programmerRelance, lancerEcoute]);
+    setVoixPartiel('');
+    // Une phrase d'accueil, prononcée dans le geste même du clic : elle
+    // prouve que le son sort (ou le dit tout de suite s'il ne sort pas),
+    // et elle libère la synthèse sur les navigateurs qui l'exigent.
+    // L'écoute ne démarre qu'à la fin de cette phrase (surFin).
+    setEtatVoix('parle');
+    lecteur.ajouter(t.ws.modeVocalPret);
+    lecteur.terminer();
+  }, [lang, t]);
 
   const basculerModeVocal = useCallback(() => {
     if (!modeVocalRef.current) {
@@ -474,6 +519,7 @@ export const ChatPage: React.FC = () => {
       langue: lang,
       signal: controle.signal,
       piecesJointes: jointes,
+      conserverImages,
       mode: modeEnvoi,
       onChunk: (morceau) => {
         accumule += morceau;
@@ -776,11 +822,15 @@ export const ChatPage: React.FC = () => {
             </span>
             <span className="voix-texte">
               {voixMessage ??
-                (etatVoix === 'ecoute'
-                  ? t.ws.modeVocalEcoute
-                  : etatVoix === 'parle'
-                    ? t.ws.modeVocalParle
-                    : t.ws.modeVocalAide)}
+                (voixPartiel && etatVoix === 'ecoute' ? (
+                  <em className="voix-entendu">« {voixPartiel} »</em>
+                ) : etatVoix === 'ecoute' ? (
+                  t.ws.modeVocalEcoute
+                ) : etatVoix === 'parle' ? (
+                  t.ws.modeVocalParle
+                ) : (
+                  t.ws.modeVocalAide
+                ))}
             </span>
             {modeVocal && (
               <button type="button" className="voix-quitter" onClick={desactiverModeVocal}>
@@ -799,6 +849,17 @@ export const ChatPage: React.FC = () => {
         >
           <div className="chat-champ">
             <VignettesPieces pieces={pieces} onRetirer={retirer} />
+            {pieces.length > 0 && (
+              <label className="conserver-images">
+                <input
+                  type="checkbox"
+                  checked={!conserverImages}
+                  onChange={(e) => setConserverImages(!e.target.checked)}
+                />
+                <span>{t.ws.nonConserver}</span>
+                <em>{t.ws.nonConserverAide}</em>
+              </label>
+            )}
             <textarea
               ref={saisieRef}
               className="chat-saisie"
@@ -821,6 +882,18 @@ export const ChatPage: React.FC = () => {
             )}
           </div>
           <div className="chat-composeur-actions">
+            {captureDispo && (
+              <button
+                type="button"
+                className="chat-capture"
+                aria-label={t.ws.captureTitre}
+                title={t.ws.captureTitre}
+                onClick={() => setCaptureOuverte(true)}
+                disabled={pieces.length >= 3}
+              >
+                <Icone nom="camera" />
+              </button>
+            )}
             <BoutonJoindre onFichiers={(f) => void ajouter(f)} desactive={pieces.length >= 3} />
             <SelecteurMode mode={mode} onMode={setMode} desactive={pieces.length > 0} />
             {recoVocale && (
@@ -870,6 +943,15 @@ export const ChatPage: React.FC = () => {
           </div>
         </form>
       </section>
+
+      {/* — Capture caméra ou écran — */}
+      <Capture
+        ouvert={captureOuverte}
+        onFermer={() => setCaptureOuverte(false)}
+        onImage={(piece) => ajouterData(piece.data, piece.nom)}
+        camera={captureDisponible()}
+        ecran={ecranDisponible()}
+      />
 
       {/* — Renommage — */}
       <Dialogue
