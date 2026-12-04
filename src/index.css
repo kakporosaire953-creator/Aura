@@ -5831,6 +5831,49 @@ button:disabled,
 }
 .chat-vocal.actif { background: var(--feu); color: var(--ivoire); border-color: var(--feu); }
 .chat-envoi, .chat-arret { min-height: 44px; }
+
+/* ── Mode vocal : un seul contrôle, trois états lisibles ── */
+.chat-vocal-mode {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--verre-trait);
+  background: var(--papier); color: var(--encre-2);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.2s var(--soie), color 0.2s var(--soie), border-color 0.2s var(--soie);
+}
+.chat-vocal-mode:hover { border-color: var(--orange); color: var(--orange-profond); }
+.chat-vocal-mode.actif {
+  background: var(--orange); border-color: var(--orange); color: var(--papier);
+}
+.chat-vocal-mode.actif[data-etat='ecoute'] { animation: voix-pouls 1.9s ease-in-out infinite; }
+[data-theme='dark'] .chat-vocal-mode.actif {
+  background: var(--orange-clair); border-color: var(--orange-clair); color: #131b16;
+}
+
+.voix-bandeau {
+  display: flex; align-items: center; gap: 0.7rem;
+  margin: 0 1.15rem 0.15rem; padding: 0.6rem 0.9rem;
+  border: 1px solid var(--verre-trait); border-left: 2px solid var(--orange);
+  border-radius: 4px; background: var(--papier); color: var(--encre-2);
+  font-size: 0.84rem;
+}
+.voix-bandeau .voix-icone { color: var(--orange-profond); display: inline-flex; }
+.voix-bandeau.actif[data-etat='ecoute'] .voix-icone {
+  animation: voix-pouls 1.9s ease-in-out infinite;
+}
+.voix-texte { flex: 1; }
+.voix-quitter {
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  color: var(--orange-profond); font: inherit; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+@keyframes voix-pouls {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-vocal-mode.actif[data-etat='ecoute'],
+  .voix-bandeau.actif[data-etat='ecoute'] .voix-icone { animation: none; }
+}
 .chat-lien-historique {
   position: absolute; top: 0.65rem; right: 1.15rem;
   color: var(--encre-3); font-size: 0.78rem; text-decoration: none;
@@ -7600,6 +7643,10 @@ button:disabled,
 
   .chat-composeur-actions {
     justify-content: space-between;
+    /* Cinq commandes sur 320 px : elles passent à la ligne plutôt que de
+       pousser le bouton d'envoi hors de l'écran. */
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
   }
 
   .selecteur-mode {

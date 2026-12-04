@@ -7,6 +7,15 @@ import { Markdown } from '../components/ui/Markdown';
 import { EtatChargement, EtatErreur, EtatVide, Dialogue } from '../components/ui/Primitives';
 import * as api from '../services/api';
 import type { Conversation, MessageChat, ModeChat, PieceJointeChat } from '../services/types';
+import { BoutonVoix, type EtatVoix } from '../components/voix/BoutonVoix';
+import {
+  FileParole,
+  arreterSynthese,
+  creerParleur,
+  demarrerEcoute,
+  reconnaissanceDisponible,
+  type Ecoute,
+} from '../app/voix';
 import {
   BoutonJoindre,
   SelecteurMode,
@@ -148,6 +157,10 @@ export const ChatPage: React.FC = () => {
   const [streamActif, setStreamActif] = useState('');
   const [dictatee, setDictatee] = useState(false);
   const [listeOuverte, setListeOuverte] = useState(false);
+  // Mode vocal : écoute continue + lecture automatique, coupable d'un geste.
+  const [modeVocal, setModeVocal] = useState(false);
+  const [etatVoix, setEtatVoix] = useState<EtatVoix>('repos');
+  const [voixMessage, setVoixMessage] = useState<string | null>(null);
   const { pieces, erreur: erreurPieces, ajouter, retirer, vider } = usePiecesJointes();
   const [mode, setMode] = useState<ModeChat>('conversation');
   const projectIdInitial = useRef<string | null>(null);
@@ -161,11 +174,155 @@ export const ChatPage: React.FC = () => {
     (texte: string, options?: { pieces?: PieceJointeChat[]; mode?: ModeChat }) => void
   >(() => {});
   const saisieRef = useRef<HTMLTextAreaElement | null>(null);
+  const lecteurRef = useRef<FileParole | null>(null);
+  const ecouteRef = useRef<Ecoute | null>(null);
+  const modeVocalRef = useRef(false);
+  const relanceRef = useRef<number | null>(null);
+  const silencesRef = useRef(0);
+  const etatEnvoiRef = useRef<EtatEnvoi>('idle');
+  const lancerEcouteRef = useRef<() => void>(() => {});
+  etatEnvoiRef.current = etat;
 
-  const recoVocale = useMemo(
-    () =>
-      typeof (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition !== 'undefined' ||
-      typeof (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition !== 'undefined',
+  const recoVocale = useMemo(() => reconnaissanceDisponible(), []);
+
+  /* ── Mode vocal : écoute → envoi → lecture → écoute ──
+     Aucune donnée audio n'est envoyée à AURA : la reconnaissance est faite
+     par le navigateur, seul le texte transcrit part au serveur. */
+  const arreterEcoute = useCallback(() => {
+    ecouteRef.current?.arreter();
+    ecouteRef.current = null;
+  }, []);
+
+  const programmerRelance = useCallback((delai = 400) => {
+    if (!modeVocalRef.current) return;
+    if (relanceRef.current !== null) window.clearTimeout(relanceRef.current);
+    relanceRef.current = window.setTimeout(() => {
+      relanceRef.current = null;
+      if (!modeVocalRef.current) return;
+      if (etatEnvoiRef.current === 'envoi') return;
+      lancerEcouteRef.current();
+    }, delai);
+  }, []);
+
+  const lancerEcoute = useCallback(() => {
+    if (!modeVocalRef.current || ecouteRef.current?.enCours) return;
+    let phraseEnvoyee = false;
+    const ecoute = demarrerEcoute({
+      langue: lang === 'en' ? 'en-US' : 'fr-FR',
+      onPartiel: () => setEtatVoix('ecoute'),
+      onFinal: (texte) => {
+        phraseEnvoyee = true;
+        silencesRef.current = 0;
+        arreterEcoute();
+        if (!modeVocalRef.current) return;
+        setSaisie(texte);
+        setEtatVoix('parle');
+        void envoyerRef.current(texte);
+      },
+      onErreur: (code) => {
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          modeVocalRef.current = false;
+          setModeVocal(false);
+          setEtatVoix('repos');
+          setVoixMessage(t.ws.modeVocalRefus);
+        } else if (code !== 'no-speech' && code !== 'aborted') {
+          setVoixMessage(t.ws.modeVocalErreur);
+        }
+      },
+      onFin: () => {
+        ecouteRef.current = null;
+        if (!modeVocalRef.current) return;
+        if (phraseEnvoyee) return;
+        // Trois écoutes muettes d'affilée : on arrête d'insister et on le dit,
+        // au lieu de relancer le micro indéfiniment dans le vide.
+        silencesRef.current += 1;
+        if (silencesRef.current >= 3) {
+          setEtatVoix('repos');
+          setVoixMessage(t.ws.modeVocalSilence);
+          return;
+        }
+        setEtatVoix('ecoute');
+        programmerRelance(400);
+      },
+    });
+    if (!ecoute) {
+      modeVocalRef.current = false;
+      setModeVocal(false);
+      setVoixMessage(t.ws.modeVocalIndisponible);
+      return;
+    }
+    ecouteRef.current = ecoute;
+    setEtatVoix('ecoute');
+  }, [lang, t, arreterEcoute, programmerRelance]);
+  lancerEcouteRef.current = lancerEcoute;
+
+  const desactiverModeVocal = useCallback(() => {
+    modeVocalRef.current = false;
+    setModeVocal(false);
+    setEtatVoix('repos');
+    if (relanceRef.current !== null) {
+      window.clearTimeout(relanceRef.current);
+      relanceRef.current = null;
+    }
+    arreterEcoute();
+    lecteurRef.current?.interrompre();
+    lecteurRef.current = null;
+    arreterSynthese();
+  }, [arreterEcoute]);
+
+  const activerModeVocal = useCallback(() => {
+    const parler = creerParleur({ langue: lang === 'en' ? 'en-GB' : 'fr-FR', vitesse: 1 });
+    if (!parler) {
+      setVoixMessage(t.ws.modeVocalIndisponible);
+      return;
+    }
+    const lecteur = new FileParole(parler, arreterSynthese);
+    lecteur.surFin = () => {
+      if (!modeVocalRef.current) return;
+      setEtatVoix('ecoute');
+      programmerRelance(400);
+    };
+    lecteurRef.current = lecteur;
+    modeVocalRef.current = true;
+    silencesRef.current = 0;
+    setModeVocal(true);
+    setVoixMessage(null);
+    lancerEcoute();
+  }, [lang, t, programmerRelance, lancerEcoute]);
+
+  const basculerModeVocal = useCallback(() => {
+    if (!modeVocalRef.current) {
+      activerModeVocal();
+      return;
+    }
+    // Pendant la lecture : on la coupe et on réécoute tout de suite.
+    if (lecteurRef.current?.enLecture) {
+      lecteurRef.current.interrompre();
+      lecteurRef.current.reprendre();
+      setEtatVoix('ecoute');
+      lancerEcoute();
+      return;
+    }
+    // Micro à l'arrêt (silence, erreur, permission) : le geste relance
+    // l'écoute. Pour quitter, le bandeau propose un bouton explicite.
+    if (!ecouteRef.current?.enCours) {
+      silencesRef.current = 0;
+      setVoixMessage(null);
+      lancerEcoute();
+      return;
+    }
+    desactiverModeVocal();
+  }, [activerModeVocal, desactiverModeVocal, lancerEcoute]);
+
+  // Fermeture de la page : plus de micro, plus de voix.
+  useEffect(
+    () => () => {
+      modeVocalRef.current = false;
+      ecouteRef.current?.arreter();
+      lecteurRef.current?.interrompre();
+      arreterSynthese();
+      if (relanceRef.current !== null) window.clearTimeout(relanceRef.current);
+    },
     [],
   );
 
@@ -321,6 +478,8 @@ export const ChatPage: React.FC = () => {
       onChunk: (morceau) => {
         accumule += morceau;
         setStreamActif(accumule);
+        // Mode vocal : la réponse est lue phrase par phrase, au fil du flux.
+        if (modeVocalRef.current) lecteurRef.current?.ajouter(morceau);
         setMessages((m) => {
           const maj = [...m];
           const courant = maj[maj.length - 1];
@@ -349,6 +508,7 @@ export const ChatPage: React.FC = () => {
 
     setStreamActif('');
     setEtat('idle');
+    if (r.ok) lecteurRef.current?.terminer();
 
     if (r.ok) {
       const { message, reponse } = r.donnees;
@@ -372,6 +532,8 @@ export const ChatPage: React.FC = () => {
     } else {
       setErreur(r.erreur);
       setMessages((m) => m.slice(0, -1)); // retire le fantôme de réponse
+      // En mode vocal, une erreur ne doit pas laisser le micro éteint.
+      if (modeVocalRef.current) programmerRelance(1200);
     }
   };
   envoyerRef.current = envoyer;
@@ -398,6 +560,7 @@ export const ChatPage: React.FC = () => {
       signal: controle.signal,
       onChunk: (morceau) => {
         accumule += morceau;
+        if (modeVocalRef.current) lecteurRef.current?.ajouter(morceau);
         setMessages((m) => {
           const maj = [...m];
           maj[maj.length - 1] = { role: 'assistant', content: accumule };
@@ -406,6 +569,7 @@ export const ChatPage: React.FC = () => {
       },
     });
     setEtat('idle');
+    if (r.ok) lecteurRef.current?.terminer();
     if (r.ok) {
       setMessages((m) => {
         const maj = [...m];
@@ -601,6 +765,31 @@ export const ChatPage: React.FC = () => {
           </div>
         )}
 
+        {(modeVocal || voixMessage) && (
+          <div
+            className={`voix-bandeau${modeVocal ? ' actif' : ''}`}
+            data-etat={modeVocal ? etatVoix : 'repos'}
+            role="status"
+          >
+            <span className="voix-icone" aria-hidden>
+              <Icone nom={etatVoix === 'parle' ? 'bars-staggered' : 'microphone'} />
+            </span>
+            <span className="voix-texte">
+              {voixMessage ??
+                (etatVoix === 'ecoute'
+                  ? t.ws.modeVocalEcoute
+                  : etatVoix === 'parle'
+                    ? t.ws.modeVocalParle
+                    : t.ws.modeVocalAide)}
+            </span>
+            {modeVocal && (
+              <button type="button" className="voix-quitter" onClick={desactiverModeVocal}>
+                {t.ws.modeVocalQuitter}
+              </button>
+            )}
+          </div>
+        )}
+
         <form
           className="chat-composeur"
           onSubmit={(e) => {
@@ -645,11 +834,27 @@ export const ChatPage: React.FC = () => {
                 <Icone nom="microphone" />
               </button>
             )}
+            {recoVocale && (
+              <BoutonVoix
+                actif={modeVocal}
+                etat={etatVoix}
+                onBasculer={basculerModeVocal}
+                libelles={{
+                  mode: t.ws.modeVocal,
+                  quitter: t.ws.modeVocalQuitter,
+                  ecoute: t.ws.modeVocalEcoute,
+                  parle: t.ws.modeVocalParle,
+                }}
+              />
+            )}
             {etat === 'envoi' ? (
               <button
                 type="button"
                 className="btn-principal chat-arret"
-                onClick={() => abortRef.current?.abort()}
+                onClick={() => {
+                  abortRef.current?.abort();
+                  lecteurRef.current?.interrompre();
+                }}
               >
                 <Icone nom="stop" /> <span>{t.ws.arreter}</span>
               </button>
