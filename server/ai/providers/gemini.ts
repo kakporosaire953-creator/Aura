@@ -37,7 +37,12 @@ const CAPACITES: CapacitesAi = {
 function corpsGemini(
   messages: MessageAi[],
   system?: string,
-  opts: { maxTokens?: number; temperature?: number; schema?: Record<string, unknown> } = {},
+  opts: {
+    maxTokens?: number;
+    temperature?: number;
+    schema?: Record<string, unknown>;
+    recherche?: boolean;
+  } = {},
 ): Record<string, unknown> {
   const contents = messages.map((m) => ({
     role: m.role === 'assistant' ? 'model' : m.role === 'system' ? 'system' : 'user',
@@ -60,7 +65,36 @@ function corpsGemini(
     ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
     contents,
     generationConfig,
+    // Le modèle décide lui-même quand chercher. Les pages consultées
+    // remontent dans `groundingMetadata` : l'interface n'affiche que celles-là.
+    ...(opts.recherche ? { tools: [{ google_search: {} }] } : {}),
   };
+}
+
+type TrameGemini = {
+  candidates?: Array<{
+    content?: { parts?: Array<{ text?: string }> };
+    finishReason?: string;
+    groundingMetadata?: {
+      groundingChunks?: Array<{ web?: { uri?: string; title?: string } }>;
+    };
+  }>;
+  promptFeedback?: { blockReason?: string };
+};
+
+/** Pages réellement citées par le grounding, sans doublon ni URL vide. */
+function sourcesDe(trames: TrameGemini[]): Array<{ titre: string; url: string; extrait: string }> {
+  const sources: Array<{ titre: string; url: string; extrait: string }> = [];
+  const vus = new Set<string>();
+  for (const t of trames) {
+    for (const c of t.candidates?.[0]?.groundingMetadata?.groundingChunks ?? []) {
+      const url = c.web?.uri;
+      if (!url || vus.has(url)) continue;
+      vus.add(url);
+      sources.push({ titre: c.web?.title ?? url, url, extrait: '' });
+    }
+  }
+  return sources;
 }
 
 function extraireTexte(d: {
@@ -74,6 +108,11 @@ function extraireTexte(d: {
     .map((p) => p.text ?? '')
     .join('')
     .trim();
+}
+
+function sourcesEventuelles(trames: TrameGemini[]): { sources?: ResultatGrounding['sources'] } {
+  const sources = sourcesDe(trames);
+  return sources.length ? { sources } : {};
 }
 
 export class FournisseurGemini implements FournisseurAi {
@@ -105,12 +144,15 @@ export class FournisseurGemini implements FournisseurAi {
       corps: corpsGemini(req.messages, req.system, {
         maxTokens: req.maxTokens,
         temperature: req.temperature,
+        recherche: req.recherche,
       }),
       timeoutMs: timeoutMs(),
     });
-    const texte = extraireTexte((await r.json()) as Parameters<typeof extraireTexte>[0]);
+    const donnees = (await r.json()) as TrameGemini;
+    const texte = extraireTexte(donnees);
     if (!texte) throw new ErreurAi('Le modèle a renvoyé une réponse vide.', CODES_AI.vide, 502, 'contenu');
-    return { texte, modele, fournisseur: this.id };
+    const sources = sourcesDe([donnees]);
+    return { texte, modele, fournisseur: this.id, ...(sources.length ? { sources } : {}) };
   }
 
   async streamResponse(
@@ -126,6 +168,7 @@ export class FournisseurGemini implements FournisseurAi {
       corps: corpsGemini(req.messages, req.system, {
         maxTokens: req.maxTokens,
         temperature: req.temperature,
+        recherche: req.recherche,
       }),
       signal,
       timeoutMs: timeoutMs(),
@@ -133,12 +176,11 @@ export class FournisseurGemini implements FournisseurAi {
 
     let texte = '';
     let bloque: string | null = null;
+    const trames: TrameGemini[] = [];
     try {
       await lireSSE(r, (j) => {
-        const trame = j as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-          promptFeedback?: { blockReason?: string };
-        };
+        const trame = j as TrameGemini;
+        trames.push(trame);
         if (trame.promptFeedback?.blockReason) bloque = trame.promptFeedback.blockReason;
         const morceau = (trame.candidates?.[0]?.content?.parts ?? [])
           .map((p) => p.text ?? '')
@@ -151,17 +193,17 @@ export class FournisseurGemini implements FournisseurAi {
     } catch (e) {
       if (e instanceof ErreurAi && e.code === CODES_AI.annule) {
         // Interruption utilisateur : le texte partiel est déjà côté client.
-        return { texte, modele, fournisseur: this.id };
+        return { texte, modele, fournisseur: this.id, ...sourcesEventuelles(trames) };
       }
       if (signal?.aborted) {
-        return { texte, modele, fournisseur: this.id };
+        return { texte, modele, fournisseur: this.id, ...sourcesEventuelles(trames) };
       }
       throw e;
     }
 
     if (bloque) throw new ErreurAi('Requête refusée par le modèle.', CODES_AI.bloque, 422, 'contenu');
     if (!texte.trim()) throw new ErreurAi('Le modèle a renvoyé une réponse vide.', CODES_AI.vide, 502, 'contenu');
-    return { texte, modele, fournisseur: this.id };
+    return { texte, modele, fournisseur: this.id, ...sourcesEventuelles(trames) };
   }
 
   async generateStructuredOutput<T>(req: RequeteStructuree): Promise<T> {

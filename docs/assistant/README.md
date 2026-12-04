@@ -388,3 +388,22 @@ question posée, réponse lue, interruption, coupure du son, retour au clavier.
 2. **Le temps réel** : veut-on payer le test du chemin B (aucun coût tant que
    les quotas gratuits tiennent), ou s'en tenir au navigateur ?
 3. **Le pilotage du navigateur** : extension plus tard, ou jamais ?
+
+## Recherche web et images (chat)
+
+Deux capacités dépendaient d'un moteur qui les fournit réellement :
+
+- **la recherche** : le mode « Recherche » demande maintenant au modèle de
+  chercher (grounding Google Search) pendant la génération ; les pages
+  réellement consultées remontent dans `meta.sourcesWeb` et s'affichent sous
+  la réponse. Aucune URL n'est fabriquée ;
+- **les images** : elles partaient dans un champ `images` que l'API
+  compatible OpenAI ignore — le modèle ne voyait donc jamais la photo. Le
+  format officiel (`content: [{type:'image_url'}]`) est utilisé.
+
+`GET /api/v1/capabilities` expose désormais `lectureImages` : l'interface
+peut dire honnêtement si une photo sera lue, au lieu de laisser croire.
+
+Sans clé Gemini côté serveur, ni la recherche ni les images ne peuvent
+fonctionner : `recherche.ok = false` dans `/capabilities` est le symptôme
+exact.

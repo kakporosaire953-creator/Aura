@@ -629,6 +629,7 @@ export interface Content {
     captureAide: string;
     captureEnCours: string;
     captureRefus: string;
+    sourcesWebTitre: string;
     captureIndisponible: string;
     captureErreur: string;
     nonConserver: string;
@@ -1648,6 +1649,7 @@ const contentFr: Content = {
     captureAide:
       'L’image part avec votre message, une seule fois. Rien n’est filmé en continu et la caméra s’éteint dès la photo prise.',
     captureEnCours: 'Capture en cours',
+    sourcesWebTitre: 'Pages consultées',
     captureRefus:
       'Accès refusé. Autorisez la caméra (ou le partage d’écran) dans le navigateur, puis réessayez.',
     captureIndisponible: 'Ce navigateur ne fournit pas la capture demandée.',
@@ -2606,6 +2608,7 @@ const contentEn: Content = {
     captureAide:
       'The image goes with your message, once. Nothing is recorded continuously, and the camera turns off as soon as the picture is taken.',
     captureEnCours: 'Capturing',
+    sourcesWebTitre: 'Pages consulted',
     captureRefus: 'Access denied. Allow the camera (or screen sharing) in the browser, then try again.',
     captureIndisponible: 'This browser does not provide the requested capture.',
     captureErreur: 'The capture stopped. Reopen the panel to try again.',

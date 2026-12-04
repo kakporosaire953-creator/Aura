@@ -43,6 +43,12 @@ export type RequeteAi = {
   langue?: 'fr' | 'en';
   maxTokens?: number;
   temperature?: number;
+  /**
+   * Recherche web réelle pendant la génération (grounding Google Search).
+   * Seuls les fournisseurs déclarant la capacité `sources` reçoivent cette
+   * demande ; les autres ne l'utilisent pas.
+   */
+  recherche?: boolean;
 };
 
 export type ReponseAi = {
@@ -51,6 +57,8 @@ export type ReponseAi = {
   /** Identifiant interne du fournisseur — jamais affiché à l'utilisateur. */
   fournisseur: string;
   usage?: { entrees?: number; sorties?: number };
+  /** Pages réellement consultées (grounding) — aucune URL inventée. */
+  sources?: Array<{ titre: string; url: string; extrait: string }>;
 };
 
 export type RequeteStructuree = RequeteAi & {
@@ -58,9 +66,11 @@ export type RequeteStructuree = RequeteAi & {
   schema: Record<string, unknown>;
 };
 
+export type SourceWeb = { titre: string; url: string; extrait: string };
+
 export type ResultatGrounding = {
   texte: string;
-  sources: Array<{ titre: string; url: string; extrait: string }>;
+  sources: SourceWeb[];
 };
 
 /** Type de tâche déclaré par les routes (routage déterministe). */
