@@ -247,3 +247,16 @@ OPENROUTER_MODEL=meta-llama/llama-4-maverick-17b-128e-instruct
 À vérifier côté OpenRouter : disponibilité et tarif (les modèles gratuits y
 portent le suffixe `:free`). Aucun Llama ne connaît 2025–2026 : pour parler
 du présent, c'est la **recherche web** qui manque, pas le modèle.
+
+### Moteur par défaut
+
+L'ordre par défaut est **Gemini d'abord**, puis Groq, puis OpenRouter
+(`AI_FALLBACK_ORDER` non défini). Un fournisseur sans clé est ignoré : poser
+`GEMINI_API_KEY` suffit donc à faire de Gemini le moteur principal, sans
+autre réglage.
+
+Pour l'imposer explicitement, même si un autre ordre traîne dans
+l'environnement : `AI_DEFAULT_PROVIDER=gemini`.
+
+Vérifié par test (`tests/ai.test.ts`, « Gemini est le moteur par défaut ») :
+texte → `gemini, groq, openrouter` ; vision et recherche → `gemini` seul.

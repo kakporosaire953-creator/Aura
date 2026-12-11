@@ -641,6 +641,24 @@ describe('Scénarios mission 02 — routeur', () => {
     purgerEnv();
   });
 
+  test('Gemini est le moteur par défaut dès que sa clé est présente', async () => {
+    purgerEnv();
+    process.env.GEMINI_API_KEY = 'cle-test';
+    process.env.GROQ_API_KEY = 'gsk-test';
+    process.env.OPENROUTER_API_KEY = 'sk-or-test';
+    reinitialiserRegistre();
+
+    // Aucun AI_FALLBACK_ORDER défini : l'ordre par défaut commence par Gemini.
+    assert.deepEqual(
+      (await candidatsPour(['texte'])).map((f) => f.id),
+      ['gemini', 'groq', 'openrouter'],
+    );
+    // Les tâches qui exigent vision ou recherche ne voient que Gemini.
+    assert.deepEqual((await candidatsPour(['imagesEntree'])).map((f) => f.id), ['gemini']);
+    assert.deepEqual((await candidatsPour(['sources'])).map((f) => f.id), ['gemini']);
+    purgerEnv();
+  });
+
   test('capacité « sources » : seul un fournisseur avec recherche sourcée est choisi', async () => {
     purgerEnv();
     process.env.GROQ_API_KEY = 'gsk-test';
