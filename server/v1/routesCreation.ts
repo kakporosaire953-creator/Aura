@@ -16,6 +16,7 @@ import {
   type ReqV1,
 } from './middlewares.js';
 import { nouvelId } from '../db/entrepots.js';
+import { repereTemporel } from '../services/contexte.js';
 import type { Creation, SourceRecherche, TypeCreation, VersionCreation } from '../db/types.js';
 import { composerDocument, nomFichierSur } from '../export/blocs.js';
 import { creerDocx } from '../export/docx.js';
@@ -257,9 +258,13 @@ export function createRoutesCreation(): express.Router {
           {
             messages: [{ role: 'user', content: consigne }],
             system:
-              corps.langue === 'en'
+              (corps.langue === 'en'
                 ? 'You are Aura Studio, the creation engine of the Aura workspace. Produce polished, usable deliverables. Never invent sources or facts; mark uncertainties explicitly.'
-                : 'Tu es Aura Studio, le moteur de création de l’espace de travail Aura. Produis des livrables soignés et utilisables. N’invente ni sources ni faits ; signale explicitement les incertitudes.',
+                : 'Tu es Aura Studio, le moteur de création de l’espace de travail Aura. Produis des livrables soignés et utilisables. N’invente ni sources ni faits ; signale explicitement les incertitudes.') +
+              // Un document daté doit porter la vraie date, pas celle de la
+              // date d'entraînement du modèle.
+              '\n\n' +
+              repereTemporel(corps.langue === 'en' ? 'en' : 'fr', (r as { compte?: { profil?: { fuseau?: string | null } } }).compte?.profil?.fuseau),
             maxTokens: 4096,
           },
           { noter: (t) => enregistrerUsage(r.donnees, t) },
@@ -335,7 +340,9 @@ export function createRoutesCreation(): express.Router {
               },
             ],
             system:
-              'Tu es Aura Studio. Produis la version révisée complète du livrable, prête à l’emploi. N’invente ni sources ni faits.',
+              'Tu es Aura Studio. Produis la version révisée complète du livrable, prête à l’emploi. N’invente ni sources ni faits.' +
+              '\n\n' +
+              repereTemporel('fr', (r as { compte?: { profil?: { fuseau?: string | null } } }).compte?.profil?.fuseau),
             maxTokens: 4096,
           },
           { noter: (t) => enregistrerUsage(r.donnees, t) },
