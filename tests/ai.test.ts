@@ -641,6 +641,24 @@ describe('Scénarios mission 02 — routeur', () => {
     purgerEnv();
   });
 
+  test('Gemini est le moteur par défaut dès que sa clé est présente', async () => {
+    purgerEnv();
+    process.env.GEMINI_API_KEY = 'cle-test';
+    process.env.GROQ_API_KEY = 'gsk-test';
+    process.env.OPENROUTER_API_KEY = 'sk-or-test';
+    reinitialiserRegistre();
+
+    // Aucun AI_FALLBACK_ORDER défini : l'ordre par défaut commence par Gemini.
+    assert.deepEqual(
+      (await candidatsPour(['texte'])).map((f) => f.id),
+      ['gemini', 'groq', 'openrouter'],
+    );
+    // Les tâches qui exigent vision ou recherche ne voient que Gemini.
+    assert.deepEqual((await candidatsPour(['imagesEntree'])).map((f) => f.id), ['gemini']);
+    assert.deepEqual((await candidatsPour(['sources'])).map((f) => f.id), ['gemini']);
+    purgerEnv();
+  });
+
   test('capacité « sources » : seul un fournisseur avec recherche sourcée est choisi', async () => {
     purgerEnv();
     process.env.GROQ_API_KEY = 'gsk-test';
@@ -913,6 +931,50 @@ describe('Chat : recherche Google et lecture des images', () => {
       ['https://exemple.bj/a', 'https://exemple.bj/b'],
     );
     purgerEnv();
+  });
+
+  test('la recherche baisse la température et plafonne les sources', async () => {
+    let temperature: unknown = null;
+    const s = await stub((_req, res, corps) => {
+      temperature = (corps.generationConfig as { temperature?: number }).temperature;
+      const chunks = Array.from({ length: 20 }, (_, i) => ({
+        web: { uri: `https://exemple.bj/${i}`, title: `Page ${i}` },
+      }));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          candidates: [
+            {
+              content: { parts: [{ text: 'Réponse.' }] },
+              groundingMetadata: { groundingChunks: chunks },
+            },
+          ],
+        }),
+      );
+    });
+    stubs.push(s);
+    purgerEnv();
+    process.env.GEMINI_API_KEY = 'cle-test';
+    process.env.GEMINI_API_BASE = s.url;
+    reinitialiserRegistre();
+    const f = new FournisseurGemini();
+
+    const rep = await f.generateResponse({ ...requeteTest, recherche: true });
+    assert.equal(temperature, 0.3);
+    // Plafond : on n'affiche pas vingt liens, huit suffisent.
+    assert.equal(rep.sources?.length, 8);
+    purgerEnv();
+  });
+
+  test('la recherche automatique est active par défaut, désactivable', async () => {
+    const { rechercheAutomatique } = await import('../server/ai/config');
+    delete process.env.AURA_RECHERCHE_AUTO;
+    assert.equal(rechercheAutomatique(), true);
+    process.env.AURA_RECHERCHE_AUTO = '0';
+    assert.equal(rechercheAutomatique(), false);
+    process.env.AURA_RECHERCHE_AUTO = '1';
+    assert.equal(rechercheAutomatique(), true);
+    delete process.env.AURA_RECHERCHE_AUTO;
   });
 
   test('OpenAI-compatible : l’image part au format officiel, pas dans un champ ignoré', async () => {

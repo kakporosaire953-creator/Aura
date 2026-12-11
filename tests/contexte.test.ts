@@ -104,3 +104,31 @@ describe('construireContexte', () => {
     assert.match(ctx.system, /Ton de réponse préféré : concis/);
   });
 });
+
+describe('consigne de fraîcheur', () => {
+  test('présente quand la recherche est disponible', () => {
+    const ctx = construireContexte({
+      compte: compte('Africa/Porto-Novo'),
+      langue: 'fr',
+      recherche: true,
+      maintenant: INSTANT,
+    });
+    assert.match(ctx.system, /La recherche web est disponible/);
+    assert.match(ctx.system, /actualité, prix, météo/);
+  });
+
+  test('absente quand la recherche ne l’est pas', () => {
+    const ctx = construireContexte({ compte: compte(null), langue: 'fr', maintenant: INSTANT });
+    assert.doesNotMatch(ctx.system, /recherche web est disponible/);
+  });
+
+  test('version anglaise', () => {
+    const ctx = construireContexte({
+      compte: compte('UTC'),
+      langue: 'en',
+      recherche: true,
+      maintenant: INSTANT,
+    });
+    assert.match(ctx.system, /Web search is available/);
+  });
+});

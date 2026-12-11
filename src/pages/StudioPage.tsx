@@ -30,6 +30,7 @@ const TYPES: Array<{ cle: TypeCreation; icone: string }> = [
   { cle: 'code', icone: 'code' },
   { cle: 'plan', icone: 'sitemap' },
   { cle: 'creatif', icone: 'palette' },
+  { cle: 'site', icone: 'capture-ecran' },
 ];
 
 function libelleType(t: ReturnType<typeof useT>, cle: TypeCreation): string {
@@ -43,6 +44,8 @@ export const StudioPage: React.FC = () => {
   const location = useLocation();
 
   const [type, setType] = useState<TypeCreation>('document');
+  // Un site se juge à son rendu : l'aperçu est l'onglet par défaut.
+  const [ongletApercu, setOngletApercu] = useState<'apercu' | 'source'>('apercu');
   const [instruction, setInstruction] = useState('');
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -291,9 +294,46 @@ export const StudioPage: React.FC = () => {
                 {active.statut === 'erreur' ? (
                   <EtatErreur message={active.erreur ?? t.ws.indisponible} />
                 ) : versionAffichee ? (
-                  <article className="studio-document">
-                    <Markdown texte={versionAffichee.contenu} />
-                  </article>
+                  <>
+                    {active.type === 'site' && (
+                      <div className="studio-onglets" role="tablist">
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={ongletApercu === 'apercu'}
+                          className={ongletApercu === 'apercu' ? 'actif' : ''}
+                          onClick={() => setOngletApercu('apercu')}
+                        >
+                          {t.studio.apercuSite}
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={ongletApercu === 'source'}
+                          className={ongletApercu === 'source' ? 'actif' : ''}
+                          onClick={() => setOngletApercu('source')}
+                        >
+                          {t.studio.voirSource}
+                        </button>
+                      </div>
+                    )}
+                    {active.type === 'site' && ongletApercu === 'apercu' ? (
+                      <div className="studio-cadre">
+                        {/* Origine opaque : la page générée ne peut ni lire la
+                            session ni toucher à AURA. */}
+                        <iframe
+                          className="studio-site"
+                          title={active.titre}
+                          sandbox="allow-scripts"
+                          srcDoc={versionAffichee.contenu}
+                        />
+                      </div>
+                    ) : (
+                      <article className="studio-document">
+                        <Markdown texte={versionAffichee.contenu} />
+                      </article>
+                    )}
+                  </>
                 ) : (
                   <EtatChargement texte={t.studio.generation} />
                 )}

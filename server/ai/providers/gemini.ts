@@ -53,8 +53,10 @@ function corpsGemini(
       })),
     ],
   }));
+  // Une réponse sourcée se veut précise : moins de fantaisie quand le
+  // modèle peut consulter le web.
   const generationConfig: Record<string, unknown> = {
-    temperature: opts.temperature ?? 0.7,
+    temperature: opts.temperature ?? (opts.recherche ? 0.3 : 0.7),
     maxOutputTokens: opts.maxTokens ?? 2048,
   };
   if (opts.schema) {
@@ -82,6 +84,8 @@ type TrameGemini = {
   promptFeedback?: { blockReason?: string };
 };
 
+const MAX_SOURCES = 8;
+
 /** Pages réellement citées par le grounding, sans doublon ni URL vide. */
 function sourcesDe(trames: TrameGemini[]): Array<{ titre: string; url: string; extrait: string }> {
   const sources: Array<{ titre: string; url: string; extrait: string }> = [];
@@ -90,6 +94,7 @@ function sourcesDe(trames: TrameGemini[]): Array<{ titre: string; url: string; e
     for (const c of t.candidates?.[0]?.groundingMetadata?.groundingChunks ?? []) {
       const url = c.web?.uri;
       if (!url || vus.has(url)) continue;
+      if (sources.length >= MAX_SOURCES) break;
       vus.add(url);
       sources.push({ titre: c.web?.title ?? url, url, extrait: '' });
     }

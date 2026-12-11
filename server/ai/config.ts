@@ -37,6 +37,37 @@ export function configGemini(): ConfigFournisseur {
   };
 }
 
+/**
+ * Génération d'images — **désactivée par défaut**.
+ *
+ * Les modèles d'image de Gemini ne sont pas couverts par le même palier
+ * gratuit que le texte : rien ne doit être dépensé sans un choix explicite.
+ * La fonctionnalité s'active donc uniquement si `GEMINI_IMAGE_MODEL` est
+ * renseigné par l'administrateur. Le nom du modèle est fourni, jamais deviné.
+ */
+export function configImageGemini(): { base: string; cle: string; modele: string } {
+  const gemini = configGemini();
+  return {
+    base: gemini.base,
+    cle: gemini.cle,
+    modele: env('GEMINI_IMAGE_MODEL'),
+  };
+}
+
+/**
+ * Recherche web automatique en conversation.
+ *
+ * Sans elle, la recherche n'était attachée qu'au mode « Recherche » : une
+ * question d'actualité posée dans le fil normal recevait une réponse de
+ * mémoire, donc périmée. Le modèle décide lui-même quand chercher ; attacher
+ * l'outil ne force donc aucune requête.
+ *
+ * `AURA_RECHERCHE_AUTO=0` la désactive (utile pour économiser le quota).
+ */
+export function rechercheAutomatique(): boolean {
+  return (process.env.AURA_RECHERCHE_AUTO ?? '1').trim() !== '0';
+}
+
 export function configGroq(): ConfigFournisseur {
   return {
     id: 'groq',

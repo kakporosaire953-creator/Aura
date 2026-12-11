@@ -100,6 +100,7 @@ export function capabilities(): Capabilities {
     recherche: { ok: false, raison: 'Mode démonstration : la recherche réelle nécessite le moteur configuré.' },
     studio: { ok: true, raison: 'Créations simulées (mode démonstration).' },
     images: { ok: false, raison: 'Non disponible.' },
+    lectureImages: { ok: false, raison: 'Non disponible en mode démonstration.' },
     fichiers: { ok: false, raison: 'Non disponible.' },
   };
 }

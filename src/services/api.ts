@@ -443,6 +443,17 @@ export async function creerCreation(corps: {
   return apiAppel('/studio/jobs', { methode: 'POST', corps });
 }
 
+/**
+ * Génération d'images — désactivée côté serveur tant qu'aucun modèle d'image
+ * n'est choisi. L'erreur 503 est affichée telle quelle : jamais de faux
+ * succès, jamais d'image d'exemple.
+ */
+export async function genererImage(
+  prompt: string,
+): Promise<ReponseApi<{ image: string; description: string }>> {
+  return apiAppel('/images', { methode: 'POST', corps: { prompt } });
+}
+
 export async function ouvrirCreation(id: string): Promise<ReponseApi<{ job: Creation }>> {
   if (simulationActivee()) return local.ouvrirCreation(id);
   return apiAppel(`/studio/jobs/${id}`);

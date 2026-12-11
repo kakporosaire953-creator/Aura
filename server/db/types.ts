@@ -286,7 +286,8 @@ export type TypeCreation =
   | 'presentation'
   | 'code'
   | 'plan'
-  | 'creatif';
+  | 'creatif'
+  | 'site';
 
 export type VersionCreation = {
   id: Identifiant;

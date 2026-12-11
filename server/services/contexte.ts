@@ -86,12 +86,21 @@ export function construireContexte(opts: {
   savoir?: BlocSavoir | null;
   /** Instant de référence (tests) — jamais fourni par une route. */
   maintenant?: Date;
+  /** La recherche web est-elle disponible pour ce tour ? */
+  recherche?: boolean;
 }): ContexteModele {
   const { compte, langue, projet } = opts;
   const sections: string[] = [
     instructionBase(langue),
     repereTemporel(langue, compte.profil.fuseau, opts.maintenant),
   ];
+  if (opts.recherche) {
+    sections.push(
+      langue === 'en'
+        ? 'Web search is available. For anything recent, changing or verifiable (news, prices, weather, schedules, dates, results), search rather than answer from memory, and rely only on the pages returned. Never present a guess as a current fact.'
+        : "La recherche web est disponible. Pour tout fait récent, changeant ou vérifiable (actualité, prix, météo, horaires, dates, résultats), cherche plutôt que de répondre de mémoire, et appuie-toi uniquement sur les pages consultées. Ne présente jamais une supposition comme un fait actuel.",
+    );
+  }
   const memoiresUtilisees: string[] = [];
   const references: ReferenceUtilisee[] = [];
 
