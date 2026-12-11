@@ -84,6 +84,8 @@ export function usePiecesJointes(): {
   ajouterData: (dataUrl: string, nom: string) => void;
   retirer: (i: number) => void;
   vider: () => void;
+  /** Remet en place des images déjà validées (envoi refusé : on ne perd rien). */
+  restaurer: (liste: PieceJointeChat[]) => void;
 } {
   const [pieces, setPieces] = useState<PieceJointeChat[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -113,6 +115,11 @@ export function usePiecesJointes(): {
     },
     [pieces.length, t],
   );
+
+  const restaurer = useCallback((liste: PieceJointeChat[]) => {
+    if (!liste.length) return;
+    setPieces((p) => (p.length ? p : liste.slice(0, MAX_PIECES)));
+  }, []);
 
   const ajouterData = useCallback(
     (dataUrl: string, nom: string) => {
@@ -150,7 +157,7 @@ export function usePiecesJointes(): {
     setErreur(null);
   }, []);
 
-  return { pieces, erreur, ajouter, ajouterData, retirer, vider };
+  return { pieces, erreur, ajouter, ajouterData, retirer, vider, restaurer };
 }
 
 export const BoutonJoindre: React.FC<{

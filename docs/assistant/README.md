@@ -520,3 +520,20 @@ Désormais :
   (attendre une minute, ou le lendemain) au lieu d'un message générique.
 
 Un moteur en quota est écarté 5 minutes (registre), pour ne pas le marteler.
+
+### Pièces jointes : ce qui est vrai, ce qui bloque
+
+Les pièces jointes sont des **images** (PNG, JPEG, WEBP, GIF ; 1,8 Mo maximum
+par image après compression côté navigateur, 3 par message). Elles voyagent
+**dans le message** (data URL) : **aucun stockage objet n'est requis**, et
+`/capabilities` annonçait pourtant le contraire. Le drapeau `fichiers` suit
+désormais la lecture d'images (`etatIa.image`), pas une hypothétique
+configuration de stockage.
+
+Ce qui bloquait vraiment, c'est le **quota** : un seul moteur lit les images,
+et son palier gratuit a des limites par minute et par jour. Le message le dit
+maintenant clairement, et **les images reviennent dans le champ d'envoi** après
+un échec — un réessai ne coûte pas un nouveau choix de fichier.
+
+Rappel utile : `AURA_RECHERCHE_AUTO=0` réserve le quota au mode Recherche,
+donc en laisse davantage pour la lecture d'images.

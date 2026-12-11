@@ -124,7 +124,7 @@ function imagePourModele(p: PieceJointe): ImageAi {
 }
 
 /** Erreur lisible pour l'utilisateur : on ne nomme jamais un fournisseur. */
-function messageErreur(e: unknown, tache: string): { error: string; code: string } {
+export function messageErreur(e: unknown, tache: string): { error: string; code: string } {
   if (e instanceof ErreurAi) {
     if (e.code === 'aucun-fournisseur') {
       if (tache === 'image') {
@@ -145,9 +145,23 @@ function messageErreur(e: unknown, tache: string): { error: string; code: string
       };
     }
     if (e.code === 'limite-modele') {
+      if (tache === 'image') {
+        return {
+          error:
+            'Le moteur qui lit les images a atteint son quota pour le moment. Votre image est restée dans le champ d’envoi : réessayez dans une minute.',
+          code: e.code,
+        };
+      }
+      if (tache === 'recherche') {
+        return {
+          error:
+            'La recherche sourcée a atteint son quota pour le moment. Réessayez dans une minute, ou envoyez le message en mode Conversation (réponse sans sources vérifiées).',
+          code: e.code,
+        };
+      }
       return {
         error:
-          'Le quota gratuit du moteur est atteint. Réessayez dans une minute (limite par minute) ou demain (limite par jour). Le mode Recherche consomme un quota supplémentaire.',
+          'Le quota gratuit du moteur est atteint. Réessayez dans une minute (limite par minute) ou demain (limite par jour).',
         code: e.code,
       };
     }
@@ -400,9 +414,16 @@ export function createApiV1(): express.Router {
                 'Génération d’images désactivée : aucun modèle d’image n’est choisi par l’administrateur.',
             }),
       },
+      // Les images jointes voyagent avec le message (data URL) : aucun
+      // stockage objet n'intervient. Ce qui décide, c'est la lecture d'images.
       fichiers: {
-        ok: false,
-        raison: 'Stockage objet non configuré : les pièces jointes restent désactivées.',
+        ok: etatIa.image,
+        ...(etatIa.image
+          ? {}
+          : {
+              raison:
+                'Aucun moteur configuré ne peut lire une image jointe : les pièces jointes restent indisponibles.',
+            }),
       },
     });
   }));

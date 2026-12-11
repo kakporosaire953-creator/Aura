@@ -206,7 +206,7 @@ export const ChatPage: React.FC = () => {
   const [imagePossible, setImagePossible] = useState(false);
   // Un seul nouvel essai après un refus, pour ne pas harceler le navigateur.
   const reessaiRefusRef = useRef(false);
-  const { pieces, erreur: erreurPieces, ajouter, ajouterData, retirer, vider } =
+  const { pieces, erreur: erreurPieces, ajouter, ajouterData, retirer, vider, restaurer } =
     usePiecesJointes();
   // Capture caméra / écran : panneau fermé par défaut, image conservée par
   // défaut — l'option « ne pas conserver » est un choix explicite.
@@ -630,6 +630,9 @@ export const ChatPage: React.FC = () => {
     } else {
       setErreur(r.erreur);
       setMessages((m) => m.slice(0, -1)); // retire le fantôme de réponse
+      // Envoi refusé (quota, réseau…) : les images reviennent dans le champ,
+      // sinon il faudrait les choisir à nouveau pour un simple réessai.
+      restaurer(jointes);
       // En mode vocal, une erreur ne doit pas laisser le micro éteint.
       if (modeVocalRef.current) programmerRelance(1200);
     }

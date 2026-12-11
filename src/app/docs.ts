@@ -770,7 +770,7 @@ const fr: DocsLangue = {
               type: 'note',
               ton: 'limite',
               texte:
-                'L’ajout de pièces jointes (fichiers) dépend d’un stockage objet configuré ; sans lui, la fonction reste désactivée et l’interface l’indique.',
+                'Les pièces jointes sont des images (PNG, JPEG, WEBP, GIF, 1,8 Mo maximum après compression) : elles voyagent avec le message, aucun stockage objet n’est requis. Trois images par message au plus, et un moteur capable de les lire est nécessaire.',
             },
           ],
         },
