@@ -68,11 +68,18 @@ describe('repereTemporel', () => {
     const t = repereTemporel('en', 'Africa/Porto-Novo', INSTANT);
     assert.match(t, /Current date and time/);
     assert.match(t, /2026/);
-    assert.match(t, /training data/);
+    assert.match(t, /training cutoff/);
   });
 
-  test('interdit explicitement de se tromper d’année', () => {
-    assert.match(repereTemporel('fr', 'Africa/Porto-Novo', INSTANT), /n'affirme jamais être à une autre année/);
+  test('interdit de présenter le présent comme un futur', () => {
+    const t = repereTemporel('fr', 'Africa/Porto-Novo', INSTANT);
+    assert.match(t, /ne la présente jamais comme un futur/);
+    // La coupure de connaissances doit être nommée, pas contournée.
+    assert.match(t, /s'arrêtent à ta date d'entraînement/);
+  });
+
+  test('version anglaise : même interdiction', () => {
+    assert.match(repereTemporel('en', 'UTC', INSTANT), /never treat it as the future/);
   });
 });
 

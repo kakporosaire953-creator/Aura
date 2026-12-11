@@ -72,8 +72,8 @@ export function repereTemporel(
     }).format(maintenant);
   }
   return langue === 'en'
-    ? `Current date and time: ${quand} (${zone}). Your training data has a cutoff date: never claim to be in another year, and say plainly when a fact may be newer than what you know.`
-    : `Date et heure actuelles : ${quand} (${zone}). Tes connaissances s'arrêtent à ta date d'entraînement : n'affirme jamais être à une autre année, et dis clairement quand un fait peut être plus récent que ce que tu sais.`;
+    ? `Current date and time: ${quand} (${zone}). This is the real present: never treat it as the future, a forecast or a hypothesis. Your knowledge stops at your training cutoff, which may be earlier. When a fact is newer than what you know, say so plainly ("my information stops in <your cutoff year>"), without inventing anything.`
+    : `Date et heure actuelles : ${quand} (${zone}). C'est le présent réel : ne la présente jamais comme un futur, une prévision ou une hypothèse. Tes connaissances s'arrêtent à ta date d'entraînement, qui peut être antérieure. Quand un fait est plus récent que ce que tu sais, dis-le simplement (« mes informations s'arrêtent en <année de ta coupure> »), sans rien inventer.`;
 }
 
 export function construireContexte(opts: {
