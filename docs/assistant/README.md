@@ -488,3 +488,18 @@ c'est-à-dire périmée — sans que rien ne le signale.
   inventées.
 
 Désactiver (quota) : `AURA_RECHERCHE_AUTO=0`.
+
+### Dépannage : `images.ok` reste à `false`
+
+Si `/api/v1/capabilities` renvoie encore `"images": {"ok": false, "raison":
+"… aucun modèle d'image n'est choisi"}` alors que la variable a été ajoutée :
+
+1. la variable est peut-être cochée pour **Preview** seulement — il faut
+   **Production** ;
+2. le nom exact est `GEMINI_IMAGE_MODEL` (et non `GEMINI_MODEL_IMAGE`), la
+   valeur **sans guillemets ni espace** ;
+3. Vercel n'applique **jamais** une variable à un déploiement existant : il
+   faut un nouveau déploiement (Redeploy, ou une fusion sur `main`).
+
+Vérification : ouvrir `/api/v1/capabilities?verif=1` (le paramètre évite une
+copie en cache). `images.ok` doit passer à `true`.
