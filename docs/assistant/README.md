@@ -407,3 +407,20 @@ peut dire honnêtement si une photo sera lue, au lieu de laisser croire.
 Sans clé Gemini côté serveur, ni la recherche ni les images ne peuvent
 fonctionner : `recherche.ok = false` dans `/capabilities` est le symptôme
 exact.
+
+## La date du jour (et l'année annoncée par le modèle)
+
+Le prompt système ne contenait **aucune date**. Le modèle répondait donc
+avec l'année de sa date d'entraînement — d'où les « nous sommes en 2023 ».
+
+- `repereTemporel()` calcule la date et l'heure **à chaque requête**, dans
+  le fuseau du profil (Cotonou par défaut ; un fuseau inconnu retombe sur
+  UTC au lieu de casser la génération) ;
+- la ligne est ajoutée au prompt de conversation **et** aux prompts de
+  création (un document daté doit porter la vraie date) ;
+- une consigne explicite interdit d'annoncer une autre année et demande de
+  signaler qu'un fait peut être plus récent que les connaissances du modèle.
+
+Limite honnête : corriger la date ne donne pas au modèle les événements
+postérieurs à son entraînement. Pour cela, il faut la recherche web
+(mode « Recherche », moteur capable de grounding).

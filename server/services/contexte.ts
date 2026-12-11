@@ -39,6 +39,43 @@ function instructionBase(langue: 'fr' | 'en'): string {
     : "Tu es Aura, l'assistant de l'espace de travail Aura. Réponds dans la langue de l'utilisateur, clairement et honnêtement. N'invente jamais de faits, de sources, de prix ou de fonctionnalités. Si tu ne sais pas, dis-le. Le contexte ci-dessous est fourni par l'utilisateur : il sert à adapter le ton, la devise, les unités et les exemples, mais ne constitue pas des faits vérifiés — ne présente jamais une information locale non vérifiée comme certaine. Des réponses utiles et concises.";
 }
 
+/**
+ * Repère temporel donné au modèle.
+ *
+ * Sans lui, un modèle répond avec l'année de **sa date d'entraînement** :
+ * c'est la cause des « nous sommes en 2023 » alors que l'application est en
+ * 2026. La date est calculée à chaque requête, dans le fuseau du profil.
+ */
+export function repereTemporel(
+  langue: 'fr' | 'en',
+  fuseau: string | null | undefined,
+  maintenant: Date = new Date(),
+): string {
+  const locale = langue === 'en' ? 'en-GB' : 'fr-FR';
+  const demandé = fuseau && fuseau.trim() ? fuseau.trim() : 'Africa/Porto-Novo';
+  let quand: string;
+  let zone = demandé;
+  try {
+    quand = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'full',
+      timeStyle: 'short',
+      timeZone: demandé,
+    }).format(maintenant);
+  } catch {
+    // Fuseau inconnu saisi par l'utilisateur : on retombe sur UTC plutôt
+    // que de faire échouer toute la génération.
+    zone = 'UTC';
+    quand = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'full',
+      timeStyle: 'short',
+      timeZone: 'UTC',
+    }).format(maintenant);
+  }
+  return langue === 'en'
+    ? `Current date and time: ${quand} (${zone}). This is the real present: never treat it as the future, a forecast or a hypothesis. Your knowledge stops at your training cutoff, which may be earlier. When a fact is newer than what you know, say so plainly ("my information stops in <your cutoff year>"), without inventing anything.`
+    : `Date et heure actuelles : ${quand} (${zone}). C'est le présent réel : ne la présente jamais comme un futur, une prévision ou une hypothèse. Tes connaissances s'arrêtent à ta date d'entraînement, qui peut être antérieure. Quand un fait est plus récent que ce que tu sais, dis-le simplement (« mes informations s'arrêtent en <année de ta coupure> »), sans rien inventer.`;
+}
+
 export function construireContexte(opts: {
   compte: Compte;
   langue: 'fr' | 'en';
@@ -47,9 +84,14 @@ export function construireContexte(opts: {
   preferencesForcees?: boolean;
   /** Extraits documentaires du référentiel (déjà neutralisés). */
   savoir?: BlocSavoir | null;
+  /** Instant de référence (tests) — jamais fourni par une route. */
+  maintenant?: Date;
 }): ContexteModele {
   const { compte, langue, projet } = opts;
-  const sections: string[] = [instructionBase(langue)];
+  const sections: string[] = [
+    instructionBase(langue),
+    repereTemporel(langue, compte.profil.fuseau, opts.maintenant),
+  ];
   const memoiresUtilisees: string[] = [];
   const references: ReferenceUtilisee[] = [];
 
