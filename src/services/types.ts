@@ -95,6 +95,8 @@ export type MessageChat = {
     references?: ReferenceCitee[];
     /** Pages réellement consultées pendant une recherche web. */
     sourcesWeb?: Array<{ titre: string; url: string; extrait?: string }>;
+    /** Recherche demandée mais impossible (quota) : réponse de mémoire. */
+    sansRecherche?: boolean;
     avertissementsSavoir?: string[];
   } | null;
 };

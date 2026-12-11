@@ -34,7 +34,7 @@ import type {
 import { construireContexte, versMessagesModele } from '../services/contexte.js';
 import { preparerSavoir } from '../savoir/rag.js';
 import * as serviceIa from '../ai/service.js';
-import { ErreurAi } from '../ai/errors.js';
+import { ErreurAi, quotaAtteint } from '../ai/errors.js';
 import { rechercheAutomatique } from '../ai/config.js';
 import { enregistrerUsage, consommationParFournisseur } from '../ai/usage.js';
 import type { ImageAi, MessageAi } from '../ai/types.js';
@@ -124,7 +124,7 @@ function imagePourModele(p: PieceJointe): ImageAi {
 }
 
 /** Erreur lisible pour l'utilisateur : on ne nomme jamais un fournisseur. */
-function messageErreur(e: unknown, tache: string): { error: string; code: string } {
+export function messageErreur(e: unknown, tache: string): { error: string; code: string } {
   if (e instanceof ErreurAi) {
     if (e.code === 'aucun-fournisseur') {
       if (tache === 'image') {
@@ -142,6 +142,27 @@ function messageErreur(e: unknown, tache: string): { error: string; code: string
       return {
         error: 'Ce mode de travail n’est pas disponible sur cet environnement.',
         code: 'modele-indisponible',
+      };
+    }
+    if (e.code === 'limite-modele') {
+      if (tache === 'image') {
+        return {
+          error:
+            'Le moteur qui lit les images a atteint son quota pour le moment. Votre image est restée dans le champ d’envoi : réessayez dans une minute.',
+          code: e.code,
+        };
+      }
+      if (tache === 'recherche') {
+        return {
+          error:
+            'La recherche sourcée a atteint son quota pour le moment. Réessayez dans une minute, ou envoyez le message en mode Conversation (réponse sans sources vérifiées).',
+          code: e.code,
+        };
+      }
+      return {
+        error:
+          'Le quota gratuit du moteur est atteint. Réessayez dans une minute (limite par minute) ou demain (limite par jour).',
+        code: e.code,
       };
     }
     return { error: e.message, code: e.code };
@@ -393,9 +414,16 @@ export function createApiV1(): express.Router {
                 'Génération d’images désactivée : aucun modèle d’image n’est choisi par l’administrateur.',
             }),
       },
+      // Les images jointes voyagent avec le message (data URL) : aucun
+      // stockage objet n'intervient. Ce qui décide, c'est la lecture d'images.
       fichiers: {
-        ok: false,
-        raison: 'Stockage objet non configuré : les pièces jointes restent désactivées.',
+        ok: etatIa.image,
+        ...(etatIa.image
+          ? {}
+          : {
+              raison:
+                'Aucun moteur configuré ne peut lire une image jointe : les pièces jointes restent indisponibles.',
+            }),
       },
     });
   }));
@@ -697,11 +725,15 @@ export function createApiV1(): express.Router {
         }
       }
 
+      /** Vrai quand la recherche a été demandée mais n'a pas pu être faite. */
+      let sansRecherche = false;
+
       const enregistrerReponse = async (
         texte: string,
         statut: StatutMessage,
         erreur?: string,
         sourcesWeb?: Array<{ titre: string; url: string; extrait: string }>,
+        horsRecherche?: boolean,
       ): Promise<Message> =>
         r.donnees!.ajouterMessage({
           id: nouvelId('msg'),
@@ -713,6 +745,7 @@ export function createApiV1(): express.Router {
           meta: {
             ...(erreur ? { erreur } : {}),
             ...(sourcesWeb && sourcesWeb.length ? { sourcesWeb } : {}),
+            ...(horsRecherche ? { sansRecherche: true } : {}),
             memoiresUtilisees: ctx.memoiresUtilisees,
             ...(ctx.references.length ? { references: ctx.references } : {}),
             ...(savoir?.avertissements.length ? { avertissementsSavoir: savoir.avertissements } : {}),
@@ -743,20 +776,55 @@ export function createApiV1(): express.Router {
           });
         }
 
+        // Rien n'a encore été écrit vers le client tant qu'aucun fragment
+        // n'est parti : on peut donc changer d'approche sans mentir.
+        let emis = false;
+        const envoyerChunk = (morceau: string) => {
+          emis = true;
+          envoyer('chunk', { texte: morceau });
+        };
+
         try {
-          const rep = await serviceIa.genererEnStream(
-            modeEffectif,
-            { messages: messagesModele, system: ctx.system, langue, recherche: avecRecherche(modeEffectif) },
-            (morceau) => envoyer('chunk', { texte: morceau }),
-            controle.signal,
-            journal,
+          let rep;
+          try {
+            rep = await serviceIa.genererEnStream(
+              modeEffectif,
+              { messages: messagesModele, system: ctx.system, langue, recherche: avecRecherche(modeEffectif) },
+              envoyerChunk,
+              controle.signal,
+              journal,
+            );
+          } catch (e) {
+            // Quota atteint en recherche : plutôt qu'un mur, on répond sans
+            // sources — et on le dit, au lieu de faire passer une réponse de
+            // mémoire pour une réponse vérifiée.
+            if (!emis && modeEffectif === 'recherche' && quotaAtteint(e)) {
+              sansRecherche = true;
+              envoyer('sansRecherche', { raison: 'quota' });
+              rep = await serviceIa.genererEnStream(
+                'conversation',
+                { messages: messagesModele, system: ctx.system, langue },
+                envoyerChunk,
+                controle.signal,
+                journal,
+              );
+            } else {
+              throw e;
+            }
+          }
+          const message = await enregistrerReponse(
+            rep.texte,
+            'genere',
+            undefined,
+            rep.sources,
+            sansRecherche,
           );
-          const message = await enregistrerReponse(rep.texte, 'genere', undefined, rep.sources);
           envoyer('done', {
             message: messagePublic(messageUser),
             reponse: messagePublic(message),
             references: ctx.references,
             sourcesWeb: rep.sources ?? [],
+            ...(sansRecherche ? { sansRecherche: true } : {}),
           });
           await r.donnees!.enregistrerEvenement({
             id: nouvelId('evt'),
@@ -785,12 +853,26 @@ export function createApiV1(): express.Router {
 
       // ── Réponse en une passe ──
       try {
-        const rep = await serviceIa.generer(
-          modeEffectif,
-          { messages: messagesModele, system: ctx.system, langue, recherche: avecRecherche(modeEffectif) },
-          journal,
-        );
-        const message = await enregistrerReponse(rep.texte, 'genere', undefined, rep.sources);
+        let rep;
+        try {
+          rep = await serviceIa.generer(
+            modeEffectif,
+            { messages: messagesModele, system: ctx.system, langue, recherche: avecRecherche(modeEffectif) },
+            journal,
+          );
+        } catch (e) {
+          if (modeEffectif === 'recherche' && quotaAtteint(e)) {
+            sansRecherche = true;
+            rep = await serviceIa.generer(
+              'conversation',
+              { messages: messagesModele, system: ctx.system, langue },
+              journal,
+            );
+          } else {
+            throw e;
+          }
+        }
+        const message = await enregistrerReponse(rep.texte, 'genere', undefined, rep.sources, sansRecherche);
         await r.donnees!.enregistrerEvenement({
           id: nouvelId('evt'),
           genre: 'chat',
@@ -802,6 +884,7 @@ export function createApiV1(): express.Router {
           reponse: messagePublic(message),
           references: ctx.references,
           sourcesWeb: rep.sources ?? [],
+          ...(sansRecherche ? { sansRecherche: true } : {}),
         });
       } catch (e) {
         const err = messageErreur(e, modeEffectif);

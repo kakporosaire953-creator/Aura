@@ -404,7 +404,13 @@ describe('Honnêteté des capacités', () => {
     assert.equal(caps.json.comptes, true);
     assert.equal((caps.json.assistant as Json).ok, true);
     assert.equal((caps.json.images as Json).ok, false);
-    assert.equal((caps.json.fichiers as Json).ok, false);
+    // Les pièces jointes suivent la lecture d'images : elles voyagent avec le
+    // message, aucun stockage objet n'entre en jeu.
+    assert.equal(
+      (caps.json.fichiers as Json).ok,
+      (caps.json.lectureImages as Json).ok,
+      'fichiers doit refléter la lecture d’images, pas un stockage objet',
+    );
   });
 
   test('recherche sans moteur : indisponibilité déclarée, pas de faux résultat', async () => {
@@ -627,5 +633,30 @@ describe('Observabilité IA (mission 02)', () => {
     assert.ok(!brut.includes('sk-or-'), 'jamais de clé OpenRouter');
     assert.ok(!/AQ\.[A-Za-z0-9_-]{10}/.test(brut), 'jamais de clé Gemini');
     assert.ok(!brut.includes('motdepasse123'), 'jamais de mot de passe');
+  });
+});
+
+describe('Messages d’erreur de quota', () => {
+  test('chaque tâche reçoit un conseil utile, jamais un texte générique', async () => {
+    const { messageErreur } = await import('../server/v1/routes');
+    const { ErreurAi } = await import('../server/ai/errors');
+    const quota = new ErreurAi('limite', 'limite-modele', 429, 'quota');
+
+    const image = messageErreur(quota, 'image');
+    assert.equal(image.code, 'limite-modele');
+    assert.match(image.error, /image/i);
+    assert.match(image.error, /champ d’envoi/);
+
+    const recherche = messageErreur(quota, 'recherche');
+    assert.match(recherche.error, /recherche/i);
+    assert.match(recherche.error, /Conversation/);
+
+    const conversation = messageErreur(quota, 'conversation');
+    assert.match(conversation.error, /quota/i);
+    assert.doesNotMatch(conversation.error, /image/i);
+
+    // Une erreur qui n'est pas un quota garde son message d'origine.
+    const autre = new ErreurAi('Requête refusée.', 'requete-invalide', 400, 'validation');
+    assert.equal(messageErreur(autre, 'image').error, 'Requête refusée.');
   });
 });

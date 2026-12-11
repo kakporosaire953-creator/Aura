@@ -488,3 +488,52 @@ c'est-à-dire périmée — sans que rien ne le signale.
   inventées.
 
 Désactiver (quota) : `AURA_RECHERCHE_AUTO=0`.
+
+### Dépannage : `images.ok` reste à `false`
+
+Si `/api/v1/capabilities` renvoie encore `"images": {"ok": false, "raison":
+"… aucun modèle d'image n'est choisi"}` alors que la variable a été ajoutée :
+
+1. la variable est peut-être cochée pour **Preview** seulement — il faut
+   **Production** ;
+2. le nom exact est `GEMINI_IMAGE_MODEL` (et non `GEMINI_MODEL_IMAGE`), la
+   valeur **sans guillemets ni espace** ;
+3. Vercel n'applique **jamais** une variable à un déploiement existant : il
+   faut un nouveau déploiement (Redeploy, ou une fusion sur `main`).
+
+Vérification : ouvrir `/api/v1/capabilities?verif=1` (le paramètre évite une
+copie en cache). `images.ok` doit passer à `true`.
+
+### Quota atteint en mode Recherche
+
+En mode « Recherche », seul un moteur capable de chercher est sollicité : son
+quota (gratuit) atteint, la requête échouait — un mur.
+
+Désormais :
+
+- la réponse est **redemandée sans recherche** (chaîne normale : un autre
+  moteur peut répondre), à condition qu'**aucun fragment** n'ait été envoyé ;
+- la réponse porte alors `meta.sansRecherche` et l'interface affiche :
+  « Recherche indisponible (quota atteint) — cette réponse vient de la
+  mémoire du modèle, sans sources vérifiées » ;
+- l'erreur de quota, quand elle remonte vraiment, explique quoi faire
+  (attendre une minute, ou le lendemain) au lieu d'un message générique.
+
+Un moteur en quota est écarté 5 minutes (registre), pour ne pas le marteler.
+
+### Pièces jointes : ce qui est vrai, ce qui bloque
+
+Les pièces jointes sont des **images** (PNG, JPEG, WEBP, GIF ; 1,8 Mo maximum
+par image après compression côté navigateur, 3 par message). Elles voyagent
+**dans le message** (data URL) : **aucun stockage objet n'est requis**, et
+`/capabilities` annonçait pourtant le contraire. Le drapeau `fichiers` suit
+désormais la lecture d'images (`etatIa.image`), pas une hypothétique
+configuration de stockage.
+
+Ce qui bloquait vraiment, c'est le **quota** : un seul moteur lit les images,
+et son palier gratuit a des limites par minute et par jour. Le message le dit
+maintenant clairement, et **les images reviennent dans le champ d'envoi** après
+un échec — un réessai ne coûte pas un nouveau choix de fichier.
+
+Rappel utile : `AURA_RECHERCHE_AUTO=0` réserve le quota au mode Recherche,
+donc en laisse davantage pour la lecture d'images.
