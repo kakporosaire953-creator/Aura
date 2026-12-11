@@ -192,7 +192,8 @@ export type TypeCreation =
   | 'presentation'
   | 'code'
   | 'plan'
-  | 'creatif';
+  | 'creatif'
+  | 'site';
 
 export type VersionCreation = {
   id: Identifiant;
@@ -222,6 +223,7 @@ export type Capabilities = {
   recherche: { ok: boolean; raison?: string };
   studio: { ok: boolean; raison?: string };
   images: { ok: boolean; raison?: string };
+  lectureImages: { ok: boolean; raison?: string };
   fichiers: { ok: boolean; raison?: string };
 };
 

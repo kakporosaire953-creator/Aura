@@ -39,6 +39,7 @@ const TYPES_CREATION: readonly TypeCreation[] = [
   'code',
   'plan',
   'creatif',
+  'site',
 ];
 
 const INSTRUCTIONS_TYPE: Record<TypeCreation, { fr: string; en: string }> = {
@@ -78,7 +79,21 @@ const INSTRUCTIONS_TYPE: Record<TypeCreation, { fr: string; en: string }> = {
     fr: 'Crée un contenu créatif original en respectant la demande.',
     en: 'Create original creative content following the request.',
   },
+  site: {
+    fr: 'Produis une page web complète et autonome dans un seul fichier HTML : structure sémantique, CSS dans une balise <style>, design soigné et responsive. Aucune ressource externe (ni CDN, ni police distante, ni image distante) : utilise des dégradés, des formes CSS et des emojis si besoin. Réponds uniquement par le code HTML, sans explication ni balise de bloc de code.',
+    en: 'Produce a complete, self-contained web page as a single HTML file: semantic structure, CSS inside a <style> tag, polished responsive design. No external resources (no CDN, remote font or remote image): use gradients, CSS shapes and emoji if needed. Reply with the HTML code only, without explanation or code fences.',
+  },
 };
+
+/** Le modèle encadre parfois sa réponse de ```html : on retire les balises. */
+export function nettoyerSite(texte: string): string {
+  const sansBalises = texte
+    .replace(/^\s*```[a-zA-Z]*\s*/,'')
+    .replace(/\s*```\s*$/,'')
+    .trim();
+  const debut = sansBalises.search(/<!doctype html|<html/i);
+  return debut > 0 ? sansBalises.slice(debut) : sansBalises;
+}
 
 function titreDepuis(instruction: string, type: TypeCreation): string {
   const extrait = instruction.trim().slice(0, 70);
@@ -271,7 +286,7 @@ export function createRoutesCreation(): express.Router {
         );
         const version: Omit<VersionCreation, 'id'> = {
           numero: 1,
-          contenu: rep.texte,
+          contenu: type === 'site' ? nettoyerSite(rep.texte) : rep.texte,
           note: 'Génération initiale',
           cree: new Date().toISOString(),
         };
@@ -463,7 +478,10 @@ export function createRoutesCreation(): express.Router {
         const trouve = await chargerPourExport(req, res);
         if (!trouve) return;
         const { job, version } = trouve;
-        const fichier = format.rendre(documentDe(job, version));
+        const fichier =
+          extension === 'html' && job.type === 'site'
+            ? version.contenu
+            : format.rendre(documentDe(job, version));
         res.setHeader('Content-Type', format.type);
         enteteTelechargement(res, nomFichierSur(job.titre, extension));
         res.send(fichier);

@@ -25,7 +25,9 @@ export const CONTENU_SECURITE = [
   // L'animation d'accueil est chargée depuis lottie.host ; l'API est interne.
   "connect-src 'self' https://lottie.host",
   "worker-src 'self' blob:",
-  "frame-src 'none'",
+  // Aucun cadre tiers ; le seul cadre autorisé est l'aperçu d'un site
+  // généré, rendu en `srcdoc` (origine opaque, sans accès à la session).
+  "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

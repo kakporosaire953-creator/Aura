@@ -6157,6 +6157,25 @@ button:disabled,
 }
 .studio-apercu-haut h2 { font-family: var(--font-titre); margin: 0; font-size: 1.35rem; }
 .studio-document { max-width: 74ch; }
+/* Aperçu d'un site généré : cadre isolé, hauteur d'écran utile. */
+.studio-onglets { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; }
+.studio-onglets button {
+  border: 1px solid var(--verre-trait); background: transparent;
+  color: var(--encre-2); border-radius: 999px; padding: 0.3rem 0.8rem;
+  font-size: 0.8rem; cursor: pointer;
+}
+.studio-onglets button.actif { border-color: var(--orange); color: var(--encre); }
+.studio-cadre {
+  border: 1px solid var(--verre-trait); border-radius: 12px; overflow: hidden;
+  background: #fffdf8; height: min(70vh, 640px);
+}
+.studio-site { width: 100%; height: 100%; border: 0; display: block; }
+.image-generee { margin: 0.8rem 0 0; display: grid; gap: 0.5rem; justify-items: start; }
+.image-generee img {
+  max-width: 100%; border-radius: 12px; border: 1px solid var(--verre-trait);
+  background: var(--verre);
+}
+.image-generee figcaption { font-size: 0.82rem; color: var(--encre-2); }
 .studio-revision { display: flex; gap: 0.55rem; margin-top: 1.25rem; border-top: 1px solid var(--verre-trait); padding-top: 1.05rem; }
 .studio-revision .champ { flex: 1; }
 

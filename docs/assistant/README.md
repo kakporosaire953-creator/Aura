@@ -424,3 +424,39 @@ avec l'année de sa date d'entraînement — d'où les « nous sommes en 2023 »
 Limite honnête : corriger la date ne donne pas au modèle les événements
 postérieurs à son entraînement. Pour cela, il faut la recherche web
 (mode « Recherche », moteur capable de grounding).
+
+## Création d'images (opt-in)
+
+`POST /api/v1/images` génère une image à partir d'un texte, via un modèle
+d'image Gemini. Trois choix assumés :
+
+- **désactivée par défaut** : sans `GEMINI_IMAGE_MODEL`, la route répond 503
+  et le bouton n'apparaît même pas. Aucune dépense ne peut être déclenchée
+  par surprise ;
+- **rien n'est conservé** : l'image revient en `data:` URL, n'est jamais
+  écrite sur le disque ni ajoutée à la conversation ;
+- **seules les images passent** : un type MIME différent de
+  `image/png|jpeg|webp|gif` est refusé (pas d'injection `data:text/html`).
+
+Activer, si le compte le permet :
+
+```
+GEMINI_IMAGE_MODEL=…   # nom exact du modèle d'image disponible sur la clé
+```
+
+## Aperçu d'un site (Studio, type « Site web »)
+
+Le Studio sait produire une page web complète, et l'afficher **telle
+qu'elle serait rendue** :
+
+- une seule création de type `site` → HTML autonome (CSS dans `<style>`,
+  aucune ressource externe), réponse nettoyée de ses balises de code ;
+- onglets **Aperçu / Code** ; l'aperçu est un `iframe` en `srcdoc`, avec
+  `sandbox="allow-scripts"` : origine opaque, aucun accès à la session ni
+  à la page AURA ;
+- la CSP passe de `frame-src 'none'` à `frame-src 'self'` (aucun cadre
+  tiers n'est autorisé pour autant).
+
+Limite : la page générée ne peut pas charger d'image distante (CSP de la
+page), et un site très dépendant de ressources externes s'affichera
+dépouillé. C'est un choix : pas de requête vers un tiers depuis un aperçu.

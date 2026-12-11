@@ -356,6 +356,8 @@ export interface Content {
     generer: string;
     generation: string;
     apercuTitre: string;
+    apercuSite: string;
+    voirSource: string;
     badge: string;
     note: string;
   };
@@ -630,6 +632,11 @@ export interface Content {
     captureEnCours: string;
     captureRefus: string;
     sourcesWebTitre: string;
+    creerImageTitre: string;
+    creerImagePrompt: string;
+    creerImagePlaceholder: string;
+    creerImageEnCours: string;
+    telechargerImage: string;
     captureIndisponible: string;
     captureErreur: string;
     nonConserver: string;
@@ -1346,12 +1353,14 @@ const contentFr: Content = {
     consigneLabel: 'Votre consigne',
     placeholder: 'Ex. : une affiche chaleureuse pour un atelier créatif à Cotonou…',
     styleLabel: 'Style',
-    styles: ['Ruban', 'Éditorial', 'Sculpture', 'Naturel', 'Publication', 'Présentation', 'Code', 'Plan', 'Créatif'],
+    styles: ['Ruban', 'Éditorial', 'Sculpture', 'Naturel', 'Publication', 'Présentation', 'Code', 'Plan', 'Créatif', 'Site web'],
     formatLabel: 'Format',
     formats: ['Carré', 'Paysage', 'Portrait'],
     generer: 'Générer',
     generation: 'Génération…',
     apercuTitre: 'Aperçus',
+    apercuSite: 'Aperçu',
+    voirSource: 'Code',
     badge: 'Démonstration',
     note:
       'Démonstration : aucun modèle de génération n’est encore connecté. L’affichage simule une génération avec des visuels prédéfinis, clairement badgés — aucune image n’est créée par une IA.',
@@ -1650,6 +1659,11 @@ const contentFr: Content = {
       'L’image part avec votre message, une seule fois. Rien n’est filmé en continu et la caméra s’éteint dès la photo prise.',
     captureEnCours: 'Capture en cours',
     sourcesWebTitre: 'Pages consultées',
+    creerImageTitre: 'Créer une image',
+    creerImagePrompt: 'Décrivez l’image souhaitée',
+    creerImagePlaceholder: 'Ex. : un marché de Cotonou au coucher du soleil, style photo',
+    creerImageEnCours: 'Création…',
+    telechargerImage: 'Télécharger l’image',
     captureRefus:
       'Accès refusé. Autorisez la caméra (ou le partage d’écran) dans le navigateur, puis réessayez.',
     captureIndisponible: 'Ce navigateur ne fournit pas la capture demandée.',
@@ -2307,12 +2321,14 @@ const contentEn: Content = {
     consigneLabel: 'Your prompt',
     placeholder: 'E.g. : a warm poster for a creative workshop in Cotonou…',
     styleLabel: 'Style',
-    styles: ['Ribbon', 'Editorial', 'Sculpture', 'Natural', 'Publication', 'Presentation', 'Code', 'Plan', 'Creative'],
+    styles: ['Ribbon', 'Editorial', 'Sculpture', 'Natural', 'Publication', 'Presentation', 'Code', 'Plan', 'Creative', 'Website'],
     formatLabel: 'Format',
     formats: ['Square', 'Landscape', 'Portrait'],
     generer: 'Generate',
     generation: 'Generating…',
     apercuTitre: 'Previews',
+    apercuSite: 'Preview',
+    voirSource: 'Code',
     badge: 'Demo',
     note:
       'Demo: no generation model is connected yet. The display simulates a generation with clearly badged predefined visuals — no image is created by AI.',
@@ -2609,6 +2625,11 @@ const contentEn: Content = {
       'The image goes with your message, once. Nothing is recorded continuously, and the camera turns off as soon as the picture is taken.',
     captureEnCours: 'Capturing',
     sourcesWebTitre: 'Pages consulted',
+    creerImageTitre: 'Create an image',
+    creerImagePrompt: 'Describe the image you want',
+    creerImagePlaceholder: 'e.g. a Cotonou market at sunset, photo style',
+    creerImageEnCours: 'Creating…',
+    telechargerImage: 'Download image',
     captureRefus: 'Access denied. Allow the camera (or screen sharing) in the browser, then try again.',
     captureIndisponible: 'This browser does not provide the requested capture.',
     captureErreur: 'The capture stopped. Reopen the panel to try again.',

@@ -25,6 +25,7 @@ import {
 import { Icone } from '../components/ui/Icone';
 import { Sources } from '../components/ui/Sources';
 import { Capture } from '../components/ui/Capture';
+import { CreerImage } from '../components/ui/CreerImage';
 import { captureDisponible, capturePossible, ecranDisponible } from '../app/capture';
 import { causeRefusMedia, messageRefus, microAccessible } from '../app/acces';
 
@@ -194,6 +195,10 @@ export const ChatPage: React.FC = () => {
   // Ce que le navigateur entend, en direct : la preuve visible que le micro
   // fonctionne, avant même que la phrase soit envoyée.
   const [voixPartiel, setVoixPartiel] = useState('');
+  const [imageOuverte, setImageOuverte] = useState(false);
+  // Aucun bouton fantôme : il n'apparaît que si le serveur sait créer une
+  // image (modèle d'image choisi par l'administrateur).
+  const [imagePossible, setImagePossible] = useState(false);
   // Un seul nouvel essai après un refus, pour ne pas harceler le navigateur.
   const reessaiRefusRef = useRef(false);
   const { pieces, erreur: erreurPieces, ajouter, ajouterData, retirer, vider } =
@@ -415,6 +420,14 @@ export const ChatPage: React.FC = () => {
     void rafraichirListe();
     setChargement(false);
   }, [rafraichirListe]);
+
+  // La génération d'images dépend d'un modèle payant choisi par
+  // l'administrateur : le bouton n'existe que si elle est réellement ouverte.
+  useEffect(() => {
+    void api.lireCapabilities().then((r) => {
+      if (r.ok) setImagePossible(Boolean(r.donnees.images?.ok));
+    });
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => void rafraichirListe(recherche || undefined), 250);
@@ -928,6 +941,17 @@ export const ChatPage: React.FC = () => {
                 <Icone nom="camera" />
               </button>
             )}
+            {imagePossible && (
+              <button
+                type="button"
+                className="chat-capture"
+                aria-label={t.ws.creerImageTitre}
+                title={t.ws.creerImageTitre}
+                onClick={() => setImageOuverte(true)}
+              >
+                <Icone nom="palette" />
+              </button>
+            )}
             <BoutonJoindre onFichiers={(f) => void ajouter(f)} desactive={pieces.length >= 3} />
             <SelecteurMode mode={mode} onMode={setMode} desactive={pieces.length > 0} />
             {recoVocale && (
@@ -979,6 +1003,7 @@ export const ChatPage: React.FC = () => {
       </section>
 
       {/* — Capture caméra ou écran — */}
+      <CreerImage ouvert={imageOuverte} onFermer={() => setImageOuverte(false)} />
       <Capture
         ouvert={captureOuverte}
         onFermer={() => setCaptureOuverte(false)}

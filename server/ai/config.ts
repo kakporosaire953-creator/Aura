@@ -37,6 +37,23 @@ export function configGemini(): ConfigFournisseur {
   };
 }
 
+/**
+ * Génération d'images — **désactivée par défaut**.
+ *
+ * Les modèles d'image de Gemini ne sont pas couverts par le même palier
+ * gratuit que le texte : rien ne doit être dépensé sans un choix explicite.
+ * La fonctionnalité s'active donc uniquement si `GEMINI_IMAGE_MODEL` est
+ * renseigné par l'administrateur. Le nom du modèle est fourni, jamais deviné.
+ */
+export function configImageGemini(): { base: string; cle: string; modele: string } {
+  const gemini = configGemini();
+  return {
+    base: gemini.base,
+    cle: gemini.cle,
+    modele: env('GEMINI_IMAGE_MODEL'),
+  };
+}
+
 export function configGroq(): ConfigFournisseur {
   return {
     id: 'groq',
