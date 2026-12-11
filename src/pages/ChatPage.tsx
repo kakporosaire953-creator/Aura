@@ -941,17 +941,15 @@ export const ChatPage: React.FC = () => {
                 <Icone nom="camera" />
               </button>
             )}
-            {imagePossible && (
-              <button
-                type="button"
-                className="chat-capture"
-                aria-label={t.ws.creerImageTitre}
-                title={t.ws.creerImageTitre}
-                onClick={() => setImageOuverte(true)}
-              >
-                <Icone nom="palette" />
-              </button>
-            )}
+            <button
+              type="button"
+              className="chat-capture"
+              aria-label={t.ws.creerImageTitre}
+              title={t.ws.creerImageTitre}
+              onClick={() => setImageOuverte(true)}
+            >
+              <Icone nom="palette" />
+            </button>
             <BoutonJoindre onFichiers={(f) => void ajouter(f)} desactive={pieces.length >= 3} />
             <SelecteurMode mode={mode} onMode={setMode} desactive={pieces.length > 0} />
             {recoVocale && (
@@ -1003,7 +1001,11 @@ export const ChatPage: React.FC = () => {
       </section>
 
       {/* — Capture caméra ou écran — */}
-      <CreerImage ouvert={imageOuverte} onFermer={() => setImageOuverte(false)} />
+      <CreerImage
+        ouvert={imageOuverte}
+        onFermer={() => setImageOuverte(false)}
+        disponible={imagePossible}
+      />
       <Capture
         ouvert={captureOuverte}
         onFermer={() => setCaptureOuverte(false)}

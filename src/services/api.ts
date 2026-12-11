@@ -454,6 +454,11 @@ export async function genererImage(
   return apiAppel('/images', { methode: 'POST', corps: { prompt } });
 }
 
+/** Noms de modèles d'image disponibles sur la clé serveur (jamais la clé). */
+export async function listerModelesImage(): Promise<ReponseApi<{ modeles: string[] }>> {
+  return apiAppel('/images/models');
+}
+
 export async function ouvrirCreation(id: string): Promise<ReponseApi<{ job: Creation }>> {
   if (simulationActivee()) return local.ouvrirCreation(id);
   return apiAppel(`/studio/jobs/${id}`);

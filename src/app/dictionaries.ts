@@ -637,6 +637,12 @@ export interface Content {
     creerImagePlaceholder: string;
     creerImageEnCours: string;
     telechargerImage: string;
+    creerImageDesactive: string;
+    creerImageVoirModeles: string;
+    creerImageAucunModele: string;
+    creerImageOuMettre: string;
+    creerImageCopier: string;
+    creerImageCopie: string;
     captureIndisponible: string;
     captureErreur: string;
     nonConserver: string;
@@ -1664,6 +1670,15 @@ const contentFr: Content = {
     creerImagePlaceholder: 'Ex. : un marché de Cotonou au coucher du soleil, style photo',
     creerImageEnCours: 'Création…',
     telechargerImage: 'Télécharger l’image',
+    creerImageDesactive:
+      'La création d’images n’est pas activée sur cet environnement : aucun modèle d’image n’a été choisi.',
+    creerImageVoirModeles: 'Voir les modèles d’image de ma clé',
+    creerImageAucunModele:
+      'Aucun modèle d’image n’est disponible sur cette clé. Il faut peut-être l’activer dans Google AI Studio.',
+    creerImageOuMettre:
+      'Copiez ce nom dans la variable GEMINI_IMAGE_MODEL sur Vercel, puis redéployez.',
+    creerImageCopier: 'Copier',
+    creerImageCopie: 'Copié !',
     captureRefus:
       'Accès refusé. Autorisez la caméra (ou le partage d’écran) dans le navigateur, puis réessayez.',
     captureIndisponible: 'Ce navigateur ne fournit pas la capture demandée.',
@@ -2630,6 +2645,15 @@ const contentEn: Content = {
     creerImagePlaceholder: 'e.g. a Cotonou market at sunset, photo style',
     creerImageEnCours: 'Creating…',
     telechargerImage: 'Download image',
+    creerImageDesactive:
+      'Image creation is not enabled on this environment: no image model has been chosen.',
+    creerImageVoirModeles: 'See the image models of my key',
+    creerImageAucunModele:
+      'No image model is available on this key. It may need to be enabled in Google AI Studio.',
+    creerImageOuMettre:
+      'Copy this name into the GEMINI_IMAGE_MODEL variable on Vercel, then redeploy.',
+    creerImageCopier: 'Copy',
+    creerImageCopie: 'Copied!',
     captureRefus: 'Access denied. Allow the camera (or screen sharing) in the browser, then try again.',
     captureIndisponible: 'This browser does not provide the requested capture.',
     captureErreur: 'The capture stopped. Reopen the panel to try again.',

@@ -444,6 +444,15 @@ Activer, si le compte le permet :
 GEMINI_IMAGE_MODEL=…   # nom exact du modèle d'image disponible sur la clé
 ```
 
+**Trouver ce nom sans deviner** : `GET /api/v1/images/models` interroge la
+clé côté serveur et renvoie les seuls modèles dont le nom évoque une image
+et qui acceptent `generateContent`. La clé ne sort jamais. L'interface
+l'expose directement : bouton palette → « Voir les modèles d'image de ma
+clé », avec copie du nom et rappel de la variable à remplir.
+
+La génération est aussi protégée : authentification requise et 12 essais
+par 5 minutes et par compte.
+
 ## Aperçu d'un site (Studio, type « Site web »)
 
 Le Studio sait produire une page web complète, et l'afficher **telle
