@@ -95,3 +95,45 @@ export async function genererImage(prompt: string): Promise<ImageGeneree> {
   }
   return { ...trouve, modele };
 }
+
+/**
+ * Modèles d'image réellement disponibles sur la clé configurée.
+ *
+ * Sert à répondre à « quel nom mettre dans `GEMINI_IMAGE_MODEL` ? » sans
+ * jamais exposer la clé ni deviner un nom. On ne garde que les modèles qui
+ * génèrent du contenu et dont le nom évoque une image.
+ */
+export function filtrerModelesImage(liste: unknown): string[] {
+  if (!Array.isArray(liste)) return [];
+  const noms: string[] = [];
+  for (const m of liste) {
+    const nom = (m as { name?: unknown }).name;
+    const methodes = (m as { supportedGenerationMethods?: unknown }).supportedGenerationMethods;
+    if (typeof nom !== 'string') continue;
+    const court = nom.replace(/^models\//, '');
+    if (!/image|imagen/i.test(court)) continue;
+    if (Array.isArray(methodes) && !methodes.includes('generateContent')) continue;
+    noms.push(court);
+  }
+  return [...new Set(noms)].sort();
+}
+
+export async function listerModelesImage(): Promise<string[]> {
+  const { base, cle } = configImageGemini();
+  if (!cle) {
+    throw new ErreurAi(
+      'Aucune clé Gemini n’est configurée sur cet environnement.',
+      'aucun-fournisseur',
+      503,
+      'config',
+    );
+  }
+  const r = await appelJson(`${base}/v1beta/models`, {
+    method: 'GET',
+    headers: { 'x-goog-api-key': cle },
+    corps: undefined,
+    timeoutMs: timeoutMs(),
+  });
+  const d = (await r.json()) as { models?: unknown };
+  return filtrerModelesImage(d.models);
+}

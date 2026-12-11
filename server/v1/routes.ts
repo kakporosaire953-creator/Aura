@@ -38,7 +38,7 @@ import { ErreurAi } from '../ai/errors.js';
 import { rechercheAutomatique } from '../ai/config.js';
 import { enregistrerUsage, consommationParFournisseur } from '../ai/usage.js';
 import type { ImageAi, MessageAi } from '../ai/types.js';
-import { genererImage, imageDisponible } from '../ai/images.js';
+import { genererImage, imageDisponible, listerModelesImage } from '../ai/images.js';
 import { createRoutesTravail } from './routesTravail.js';
 import { createRoutesCompte } from './routesCompte.js';
 import { createRoutesAdmin } from './routesAdmin.js';
@@ -302,34 +302,59 @@ export function createApiV1(): express.Router {
 
   /* ── Génération d'images : opt-in explicite, jamais de dépense muette ── */
 
-  v1.post('/images', asyncRoute(async (req, res) => {
-    const corps = (req.body ?? {}) as { prompt?: unknown };
-    const prompt = typeof corps.prompt === 'string' ? corps.prompt.trim() : '';
-    if (prompt.length < 3) {
-      res.status(400).json({ error: 'Décrivez l’image souhaitée.', code: 'prompt-vide' });
-      return;
-    }
-    if (prompt.length > 1000) {
-      res.status(400).json({ error: 'Description trop longue (1000 caractères maximum).', code: 'prompt-long' });
-      return;
-    }
-    if (!imageDisponible()) {
-      res.status(503).json({
-        error: 'La création d’images est désactivée sur cet environnement.',
-        code: 'modele-indisponible',
-      });
-      return;
-    }
-    try {
-      const r = await genererImage(prompt);
-      // Ni nom de fournisseur ni nom de modèle dans la réponse.
-      res.json({ image: r.image, description: r.texte });
-    } catch (e) {
-      const err = messageErreur(e, 'image');
-      const statut = e instanceof ErreurAi ? e.statut : 502;
-      res.status(statut).json(err);
-    }
-  }));
+  v1.post(
+    '/images',
+    authRequise,
+    limiteParCompte(12, 5 * 60 * 1000),
+    asyncRoute(async (req, res) => {
+      const corps = (req.body ?? {}) as { prompt?: unknown };
+      const prompt = typeof corps.prompt === 'string' ? corps.prompt.trim() : '';
+      if (prompt.length < 3) {
+        res.status(400).json({ error: 'Décrivez l’image souhaitée.', code: 'prompt-vide' });
+        return;
+      }
+      if (prompt.length > 1000) {
+        res
+          .status(400)
+          .json({ error: 'Description trop longue (1000 caractères maximum).', code: 'prompt-long' });
+        return;
+      }
+      if (!imageDisponible()) {
+        res.status(503).json({
+          error: 'La création d’images est désactivée sur cet environnement.',
+          code: 'modele-indisponible',
+        });
+        return;
+      }
+      try {
+        const r = await genererImage(prompt);
+        // Ni nom de fournisseur ni nom de modèle dans la réponse.
+        res.json({ image: r.image, description: r.texte });
+      } catch (e) {
+        const err = messageErreur(e, 'image');
+        const statut = e instanceof ErreurAi ? e.statut : 502;
+        res.status(statut).json(err);
+      }
+    }),
+  );
+
+  /**
+   * « Quel nom de modèle d'image mettre dans GEMINI_IMAGE_MODEL ? »
+   * La clé reste côté serveur ; seuls des noms de modèles sortent.
+   */
+  v1.get(
+    '/images/models',
+    authRequise,
+    asyncRoute(async (_req, res) => {
+      try {
+        res.json({ modeles: await listerModelesImage() });
+      } catch (e) {
+        const err = messageErreur(e, 'image');
+        const statut = e instanceof ErreurAi ? e.statut : 502;
+        res.status(statut).json(err);
+      }
+    }),
+  );
 
   v1.get('/capabilities', asyncRoute(async (req, res) => {
     const r = req as ReqV1;

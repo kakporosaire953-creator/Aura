@@ -161,3 +161,28 @@ describe('genererImage — appel réel (serveur simulé)', () => {
     purger();
   });
 });
+
+describe('filtrerModelesImage', () => {
+  test('ne garde que les modèles d’image générables', async () => {
+    const { filtrerModelesImage } = await import('../server/ai/images');
+    const noms = filtrerModelesImage([
+      { name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] },
+      {
+        name: 'models/gemini-3.8-flash-image',
+        supportedGenerationMethods: ['generateContent'],
+      },
+      { name: 'models/imagen-4.0-generate', supportedGenerationMethods: ['predict'] },
+      { name: 'models/text-embedding-004', supportedGenerationMethods: ['embedContent'] },
+      { name: 'models/imagen-4.0-fast', supportedGenerationMethods: ['predict', 'generateContent'] },
+      { name: 'models/gemini-3.8-flash-image', supportedGenerationMethods: ['generateContent'] },
+      { pasUnModele: true },
+    ]);
+    assert.deepEqual(noms, ['gemini-3.8-flash-image', 'imagen-4.0-fast']);
+  });
+
+  test('entrée invalide → liste vide, sans exception', async () => {
+    const { filtrerModelesImage } = await import('../server/ai/images');
+    assert.deepEqual(filtrerModelesImage(null), []);
+    assert.deepEqual(filtrerModelesImage({}), []);
+  });
+});

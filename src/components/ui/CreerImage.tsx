@@ -14,13 +14,18 @@ import { Icone } from './Icone';
 export const CreerImage: React.FC<{
   ouvert: boolean;
   onFermer: () => void;
-}> = ({ ouvert, onFermer }) => {
+  /** Le serveur sait-il générer ? Sinon, on explique et on aide à choisir. */
+  disponible: boolean;
+}> = ({ ouvert, onFermer, disponible }) => {
   const t = useT();
   const [prompt, setPrompt] = useState('');
   const [image, setImage] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const [modeles, setModeles] = useState<string[] | null>(null);
+  const [copie, setCopie] = useState('');
+  const [erreurModeles, setErreurModeles] = useState<string | null>(null);
 
   const lancer = async () => {
     if (!prompt.trim() || enCours) return;
@@ -35,6 +40,19 @@ export const CreerImage: React.FC<{
     } else {
       setErreur(r.erreur);
     }
+  };
+
+  const chargerModeles = async () => {
+    setErreurModeles(null);
+    const r = await api.listerModelesImage();
+    if (r.ok) setModeles(r.donnees.modeles);
+    else setErreurModeles(r.erreur);
+  };
+
+  const copier = (nom: string) => {
+    void navigator.clipboard?.writeText(nom);
+    setCopie(nom);
+    setTimeout(() => setCopie(''), 1500);
   };
 
   const fermer = () => {
@@ -57,7 +75,7 @@ export const CreerImage: React.FC<{
             type="button"
             className="btn-principal"
             onClick={() => void lancer()}
-            disabled={!prompt.trim() || enCours}
+            disabled={!disponible || !prompt.trim() || enCours}
           >
             <Icone nom={enCours ? 'circle-notch' : 'wand-magic-sparkles'} />{' '}
             {enCours ? t.ws.creerImageEnCours : t.ws.generer}
@@ -65,7 +83,35 @@ export const CreerImage: React.FC<{
         </>
       }
     >
-      <label className="champ">
+      {!disponible && (
+        <div className="image-desactive">
+          <p>{t.ws.creerImageDesactive}</p>
+          <button type="button" className="btn-simple" onClick={() => void chargerModeles()}>
+            <Icone nom="magnifying-glass" /> {t.ws.creerImageVoirModeles}
+          </button>
+          {erreurModeles && <p className="capture-erreur">{erreurModeles}</p>}
+          {modeles && modeles.length === 0 && (
+            <p className="image-aide">{t.ws.creerImageAucunModele}</p>
+          )}
+          {modeles && modeles.length > 0 && (
+            <>
+              <ul className="image-modeles">
+                {modeles.map((m) => (
+                  <li key={m}>
+                    <code>{m}</code>
+                    <button type="button" className="btn-simple" onClick={() => copier(m)}>
+                      {copie === m ? t.ws.creerImageCopie : t.ws.creerImageCopier}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="image-aide">{t.ws.creerImageOuMettre}</p>
+            </>
+          )}
+        </div>
+      )}
+
+      <label className="champ" hidden={!disponible}>
         <span>{t.ws.creerImagePrompt}</span>
         <textarea
           rows={3}
