@@ -503,3 +503,20 @@ Si `/api/v1/capabilities` renvoie encore `"images": {"ok": false, "raison":
 
 Vérification : ouvrir `/api/v1/capabilities?verif=1` (le paramètre évite une
 copie en cache). `images.ok` doit passer à `true`.
+
+### Quota atteint en mode Recherche
+
+En mode « Recherche », seul un moteur capable de chercher est sollicité : son
+quota (gratuit) atteint, la requête échouait — un mur.
+
+Désormais :
+
+- la réponse est **redemandée sans recherche** (chaîne normale : un autre
+  moteur peut répondre), à condition qu'**aucun fragment** n'ait été envoyé ;
+- la réponse porte alors `meta.sansRecherche` et l'interface affiche :
+  « Recherche indisponible (quota atteint) — cette réponse vient de la
+  mémoire du modèle, sans sources vérifiées » ;
+- l'erreur de quota, quand elle remonte vraiment, explique quoi faire
+  (attendre une minute, ou le lendemain) au lieu d'un message générique.
+
+Un moteur en quota est écarté 5 minutes (registre), pour ne pas le marteler.

@@ -89,6 +89,15 @@ export function estRecuperable(erreur: unknown): boolean {
   );
 }
 
+/**
+ * Le quota (gratuit) est-il atteint ? Sert à dégrader proprement la
+ * recherche au lieu d'opposer un mur à l'utilisateur : on répond sans
+ * sources, en le disant.
+ */
+export function quotaAtteint(erreur: unknown): boolean {
+  return natureDe(erreur) === 'quota';
+}
+
 /** Erreur attendue quand aucun fournisseur n'est utilisable. */
 export function erreurAucunFournisseur(raison: string): ErreurAi {
   return new ErreurAi(raison, CODES_AI.aucunFournisseur, 503, 'config');

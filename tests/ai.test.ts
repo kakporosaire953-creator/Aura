@@ -1028,3 +1028,20 @@ describe('Chat : recherche Google et lecture des images', () => {
     await s.fermer();
   });
 });
+
+describe('Quota — dégrader au lieu de bloquer', () => {
+  test('un 429 est bien reconnu comme un quota', async () => {
+    const { quotaAtteint, erreurDepuisStatut } = await import('../server/ai/errors').then(
+      async (m) => ({
+        quotaAtteint: (await import('../server/ai/errors')).quotaAtteint,
+        erreurDepuisStatut: (await import('../server/ai/transport')).erreurDepuisStatut,
+      }),
+    );
+    assert.equal(quotaAtteint(erreurDepuisStatut(429)), true);
+    assert.equal(quotaAtteint(erreurDepuisStatut(402)), true);
+    // Une requête invalide ou un refus de contenu ne sont pas des quotas :
+    // dégrader n'aurait aucun sens.
+    assert.equal(quotaAtteint(erreurDepuisStatut(400)), false);
+    assert.equal(quotaAtteint(new Error('autre')), false);
+  });
+});

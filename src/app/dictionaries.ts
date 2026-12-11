@@ -638,6 +638,7 @@ export interface Content {
     creerImageEnCours: string;
     telechargerImage: string;
     creerImageDesactive: string;
+    sansRechercheNote: string;
     creerImageVoirModeles: string;
     creerImageAucunModele: string;
     creerImageOuMettre: string;
@@ -1670,6 +1671,8 @@ const contentFr: Content = {
     creerImagePlaceholder: 'Ex. : un marché de Cotonou au coucher du soleil, style photo',
     creerImageEnCours: 'Création…',
     telechargerImage: 'Télécharger l’image',
+    sansRechercheNote:
+      'Recherche indisponible (quota atteint) — cette réponse vient de la mémoire du modèle, sans sources vérifiées.',
     creerImageDesactive:
       'La création d’images n’est pas activée sur cet environnement : aucun modèle d’image n’a été choisi.',
     creerImageVoirModeles: 'Voir les modèles d’image de ma clé',
@@ -2645,6 +2648,8 @@ const contentEn: Content = {
     creerImagePlaceholder: 'e.g. a Cotonou market at sunset, photo style',
     creerImageEnCours: 'Creating…',
     telechargerImage: 'Download image',
+    sansRechercheNote:
+      'Search unavailable (quota reached) — this answer comes from the model’s memory, without verified sources.',
     creerImageDesactive:
       'Image creation is not enabled on this environment: no image model has been chosen.',
     creerImageVoirModeles: 'See the image models of my key',

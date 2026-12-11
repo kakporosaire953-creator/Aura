@@ -5759,6 +5759,7 @@ button:disabled,
   margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--encre-2);
   border-top: 1px dashed var(--verre-trait); padding-top: 0.5rem;
 }
+.msg-sans-recherche { color: var(--orange); }
 .msg-sources-web {
   margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--encre-2);
   border-top: 1px dashed var(--verre-trait); padding-top: 0.5rem;

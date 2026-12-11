@@ -109,6 +109,11 @@ const MessageBulle: React.FC<{
                 avertissements={message.meta.avertissementsSavoir}
               />
             )}
+            {message.meta?.sansRecherche && (
+              <p className="msg-note msg-sans-recherche">
+                <Icone nom="circle-info" /> {t.ws.sansRechercheNote}
+              </p>
+            )}
             {message.meta?.sourcesWeb && message.meta.sourcesWeb.length > 0 && (
               <div className="msg-sources-web">
                 <span className="msg-sources-titre">{t.ws.sourcesWebTitre}</span>
