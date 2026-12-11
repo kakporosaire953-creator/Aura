@@ -119,7 +119,7 @@ Voir `.env.example` (valeurs vides, aucun secret réel). Résumé :
 | `AI_FALLBACK_ORDER` | Ordre de repli | `gemini,groq,openrouter` |
 | `AI_MAX_RETRIES` | Tentatives supplémentaires après le 1er fournisseur | `2` |
 | `AI_REQUEST_TIMEOUT_MS` | Délai max par requête fournisseur | `60000` |
-| `GEMINI_MODEL` / `GROQ_MODEL` / `OPENROUTER_MODEL` | Modèles utilisés | `gemini-3.8-flash` / `llama-3.3-70b-versatile` / `openai/gpt-4o-mini` |
+| `GEMINI_MODEL` / `GROQ_MODEL` / `OPENROUTER_MODEL` | Modèles utilisés | `gemini-3.8-flash` / `openai/gpt-oss-120b` / `openai/gpt-4o-mini` |
 | `GEMINI_SEARCH_MODEL` | Modèle de recherche sourcée | = `GEMINI_MODEL` |
 | `GEMINI_API_BASE` / `GROQ_API_BASE` / `OPENROUTER_API_BASE` | Points d'entrée (tests/proxys) | URLs officielles |
 
@@ -217,3 +217,33 @@ modèles par défaut choisis (`GEMINI_MODEL`, `GROQ_MODEL`,
   capacités de `providers/openrouter.ts`) ;
 - les capacités déclarées sont celles des modèles par défaut ; un modèle
   surchargé par `*_MODEL` peut différer (documenté dans chaque adaptateur).
+
+## Modèles et dates de coupure (état de décembre 2026)
+
+Un modèle ne connaît pas le présent : il connaît sa **date de coupure**. Dire
+la date du jour au modèle ne remplace pas ces connaissances.
+
+| Modèle | Fournisseur | Coupure | Remarque |
+|---|---|---|---|
+| Gemini 3.8 Flash | Google | récente | + recherche Google (grounding) |
+| Llama 3.3 70B | Meta (poids ouverts) | déc. 2023 | retiré du gratuit Groq le 16 août 2026 |
+| Llama 4 Scout / Maverick | Meta (poids ouverts) | août 2024 | retirés du gratuit Groq en 2026 |
+| gpt-oss-120b / 20b | via Groq | — | seuls modèles de génération du gratuit Groq fin 2026 |
+| gpt-4o-mini | via OpenRouter | oct. 2023 | défaut OpenRouter d'AURA |
+
+### Et Meta directement ?
+
+L'API Llama de Meta (`api.llama.com`) a **fermé le 6 juillet 2026**. La
+« Meta Model API » ne sert que la famille **Muse**, qui n'est pas ouverte.
+Les modèles Llama restent **téléchargeables et hébergeables** ailleurs :
+OpenRouter, DeepInfra, Together, Bedrock… AURA les atteint donc par son
+adaptateur OpenRouter, sans code supplémentaire :
+
+```
+OPENROUTER_API_KEY=…
+OPENROUTER_MODEL=meta-llama/llama-4-maverick-17b-128e-instruct
+```
+
+À vérifier côté OpenRouter : disponibilité et tarif (les modèles gratuits y
+portent le suffixe `:free`). Aucun Llama ne connaît 2025–2026 : pour parler
+du présent, c'est la **recherche web** qui manque, pas le modèle.

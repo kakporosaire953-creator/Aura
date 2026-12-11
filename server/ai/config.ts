@@ -42,7 +42,10 @@ export function configGroq(): ConfigFournisseur {
     id: 'groq',
     cle: env('GROQ_API_KEY'),
     base: env('GROQ_API_BASE') || 'https://api.groq.com/openai/v1',
-    modele: env('GROQ_MODEL') || 'llama-3.3-70b-versatile',
+    // `llama-3.3-70b-versatile` a été retiré du palier gratuit Groq le
+    // 16 août 2026 (comme Llama 4 Scout et Maverick avant lui) : le défaut
+    // pointe désormais sur le modèle que Groq recommande en remplacement.
+    modele: env('GROQ_MODEL') || 'openai/gpt-oss-120b',
   };
 }
 
