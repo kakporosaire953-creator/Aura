@@ -460,3 +460,22 @@ qu'elle serait rendue** :
 Limite : la page générée ne peut pas charger d'image distante (CSP de la
 page), et un site très dépendant de ressources externes s'affichera
 dépouillé. C'est un choix : pas de requête vers un tiers depuis un aperçu.
+
+## Recherche : pourquoi elle ne partait pas
+
+La recherche n'était attachée qu'au mode « Recherche ». Une question
+d'actualité posée dans le fil normal recevait donc une réponse **de mémoire**,
+c'est-à-dire périmée — sans que rien ne le signale.
+
+- l'outil de recherche suit désormais **la conversation** : attaché hors mode
+  « Code », le modèle décide lui-même quand chercher (l'outil n'impose aucune
+  requête) ;
+- une consigne de fraîcheur est ajoutée au prompt : pour tout fait récent,
+  changeant ou vérifiable (actualité, prix, météo, horaires, dates), chercher
+  plutôt que répondre de mémoire, et ne s'appuyer que sur les pages lues ;
+- la température passe de 0,7 à **0,3** quand la recherche est disponible :
+  une réponse sourcée se veut précise, pas créative ;
+- les sources affichées sont plafonnées à **8**, dédupliquées, jamais
+  inventées.
+
+Désactiver (quota) : `AURA_RECHERCHE_AUTO=0`.

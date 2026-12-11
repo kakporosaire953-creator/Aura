@@ -933,6 +933,50 @@ describe('Chat : recherche Google et lecture des images', () => {
     purgerEnv();
   });
 
+  test('la recherche baisse la température et plafonne les sources', async () => {
+    let temperature: unknown = null;
+    const s = await stub((_req, res, corps) => {
+      temperature = (corps.generationConfig as { temperature?: number }).temperature;
+      const chunks = Array.from({ length: 20 }, (_, i) => ({
+        web: { uri: `https://exemple.bj/${i}`, title: `Page ${i}` },
+      }));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          candidates: [
+            {
+              content: { parts: [{ text: 'Réponse.' }] },
+              groundingMetadata: { groundingChunks: chunks },
+            },
+          ],
+        }),
+      );
+    });
+    stubs.push(s);
+    purgerEnv();
+    process.env.GEMINI_API_KEY = 'cle-test';
+    process.env.GEMINI_API_BASE = s.url;
+    reinitialiserRegistre();
+    const f = new FournisseurGemini();
+
+    const rep = await f.generateResponse({ ...requeteTest, recherche: true });
+    assert.equal(temperature, 0.3);
+    // Plafond : on n'affiche pas vingt liens, huit suffisent.
+    assert.equal(rep.sources?.length, 8);
+    purgerEnv();
+  });
+
+  test('la recherche automatique est active par défaut, désactivable', async () => {
+    const { rechercheAutomatique } = await import('../server/ai/config');
+    delete process.env.AURA_RECHERCHE_AUTO;
+    assert.equal(rechercheAutomatique(), true);
+    process.env.AURA_RECHERCHE_AUTO = '0';
+    assert.equal(rechercheAutomatique(), false);
+    process.env.AURA_RECHERCHE_AUTO = '1';
+    assert.equal(rechercheAutomatique(), true);
+    delete process.env.AURA_RECHERCHE_AUTO;
+  });
+
   test('OpenAI-compatible : l’image part au format officiel, pas dans un champ ignoré', async () => {
     let corpsVu: Record<string, unknown> | null = null;
     const s = await stub((_req, res, corps) => {

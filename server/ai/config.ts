@@ -54,6 +54,20 @@ export function configImageGemini(): { base: string; cle: string; modele: string
   };
 }
 
+/**
+ * Recherche web automatique en conversation.
+ *
+ * Sans elle, la recherche n'était attachée qu'au mode « Recherche » : une
+ * question d'actualité posée dans le fil normal recevait une réponse de
+ * mémoire, donc périmée. Le modèle décide lui-même quand chercher ; attacher
+ * l'outil ne force donc aucune requête.
+ *
+ * `AURA_RECHERCHE_AUTO=0` la désactive (utile pour économiser le quota).
+ */
+export function rechercheAutomatique(): boolean {
+  return (process.env.AURA_RECHERCHE_AUTO ?? '1').trim() !== '0';
+}
+
 export function configGroq(): ConfigFournisseur {
   return {
     id: 'groq',

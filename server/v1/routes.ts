@@ -35,6 +35,7 @@ import { construireContexte, versMessagesModele } from '../services/contexte.js'
 import { preparerSavoir } from '../savoir/rag.js';
 import * as serviceIa from '../ai/service.js';
 import { ErreurAi } from '../ai/errors.js';
+import { rechercheAutomatique } from '../ai/config.js';
 import { enregistrerUsage, consommationParFournisseur } from '../ai/usage.js';
 import type { ImageAi, MessageAi } from '../ai/types.js';
 import { genererImage, imageDisponible } from '../ai/images.js';
@@ -537,6 +538,10 @@ export function createApiV1(): express.Router {
       }
       const demandeMode = typeof corps.mode === 'string' ? corps.mode : 'conversation';
       const mode = MODES[demandeMode] ?? 'conversation';
+      // La recherche suit la conversation, pas un onglet : le mode
+      // « Recherche » la force, les autres la laissent disponible.
+      const avecRecherche = (m: string) =>
+        m !== 'code' && (m === 'recherche' || rechercheAutomatique());
 
       const texteSaisi = typeof corps.contenu === 'string' ? corps.contenu.trim() : '';
       let contenu: string | undefined;
@@ -637,6 +642,7 @@ export function createApiV1(): express.Router {
         compte: r.compte!,
         langue,
         projet,
+        recherche: avecRecherche(mode),
         memoires: [...memoires].sort((a, b) => (a.cree < b.cree ? 1 : -1)),
         savoir:
           savoir?.bloc && savoir.references.length > 0
@@ -715,7 +721,7 @@ export function createApiV1(): express.Router {
         try {
           const rep = await serviceIa.genererEnStream(
             modeEffectif,
-            { messages: messagesModele, system: ctx.system, langue, recherche: modeEffectif === 'recherche' },
+            { messages: messagesModele, system: ctx.system, langue, recherche: avecRecherche(modeEffectif) },
             (morceau) => envoyer('chunk', { texte: morceau }),
             controle.signal,
             journal,
@@ -756,7 +762,7 @@ export function createApiV1(): express.Router {
       try {
         const rep = await serviceIa.generer(
           modeEffectif,
-          { messages: messagesModele, system: ctx.system, langue, recherche: modeEffectif === 'recherche' },
+          { messages: messagesModele, system: ctx.system, langue, recherche: avecRecherche(modeEffectif) },
           journal,
         );
         const message = await enregistrerReponse(rep.texte, 'genere', undefined, rep.sources);
