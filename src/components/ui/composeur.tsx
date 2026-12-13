@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Icone } from './Icone';
 import { useT } from '../../app/prefs';
-import type { ModeChat, PieceJointeChat } from '../../services/types';
+import type { ChoixStyleChat, ModeChat, PieceJointeChat } from '../../services/types';
 
 /**
  * Briques du composeur : images jointes et mode de travail.
@@ -216,6 +216,46 @@ export const VignettesPieces: React.FC<{
         </li>
       ))}
     </ul>
+  );
+};
+
+const STYLES_CHOIX: ChoixStyleChat[] = [
+  'auto',
+  'professionnel',
+  'pedagogique',
+  'naturel',
+  'creatif',
+];
+
+/**
+ * Style de réponse : `auto` par défaut (AURA décide selon la demande).
+ *
+ * Le choix explicite prime **toujours** sur la détection, et vaut pour la
+ * session en cours — c'est un réglage de travail, pas un réglage de compte.
+ * La préférence durable reste celle des Paramètres (pédagogique), qui prime
+ * sur la détection sans jamais écraser un choix fait ici.
+ */
+export const SelecteurStyle: React.FC<{
+  style: ChoixStyleChat;
+  onStyle: (s: ChoixStyleChat) => void;
+}> = ({ style, onStyle }) => {
+  const t = useT();
+  return (
+    <label className="selecteur-mode selecteur-style" title={t.composeur.styleAide}>
+      <Icone nom="wand-magic-sparkles" />
+      <select
+        value={style}
+        onChange={(e) => onStyle(e.target.value as ChoixStyleChat)}
+        aria-label={t.composeur.style}
+      >
+        {STYLES_CHOIX.map((s) => (
+          <option key={s} value={s}>
+            {t.composeur.styles[s]}
+          </option>
+        ))}
+      </select>
+      <Icone nom="chevron-down" className="selecteur-mode-chevron" />
+    </label>
   );
 };
 

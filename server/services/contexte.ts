@@ -16,6 +16,8 @@
  */
 import type { Compte, Memoire, Message, Projet } from '../db/types.js';
 import type { ReferenceUtilisee } from '../savoir/types.js';
+import { instructionStyle } from '../intelligence/styles.js';
+import type { StyleAura } from '../intelligence/types.js';
 
 /** Bloc documentaire préparé en amont (voir server/savoir/rag.ts). */
 export type BlocSavoir = {
@@ -88,6 +90,11 @@ export function construireContexte(opts: {
   maintenant?: Date;
   /** La recherche web est-elle disponible pour ce tour ? */
   recherche?: boolean;
+  /**
+   * Style de réponse retenu pour ce tour. Facultatif : sans lui, le
+   * comportement historique (ton seul) reste exactement le même.
+   */
+  style?: StyleAura;
 }): ContexteModele {
   const { compte, langue, projet } = opts;
   const sections: string[] = [
@@ -145,6 +152,10 @@ export function construireContexte(opts: {
         ? langue === 'en' ? 'pedagogical' : 'pédagogique'
         : langue === 'en' ? 'concise' : 'concis';
   sections.push(langue === 'en' ? `Preferred answer style: ${ton}.` : `Ton de réponse préféré : ${ton}.`);
+
+  // Personnalité (couche distincte du ton) : placée après le ton pour que la
+  // longueur demandée ne soit jamais écrasée par le style.
+  if (opts.style) sections.push(instructionStyle(opts.style, langue));
 
   // Instructions du projet.
   if (projet) {

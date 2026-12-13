@@ -21,6 +21,15 @@ de travail numérique, pas un clone de chatbot.
 | Pièces jointes | ✅ opérationnel (images) | 3 images max par message (PNG/JPEG/WEBP/GIF, 1,8 Mo après compression), envoyées avec le message — **aucun stockage objet** ; lues par un moteur vision. Pas d'import PDF/DOCX dans le Chat |
 | Recherche | ✅ opérationnel | grounding Gemini attaché à toute la conversation hors mode `code` ; sources réelles, repli explicite si le quota tombe |
 
+## Style de réponse
+
+Quatre styles — **Professionnel**, **Pédagogique**, **Naturel**, **Créatif** —
+choisissables dans le composeur, avec **Style auto** par défaut : AURA choisit
+selon la demande (une explication appelle le pédagogique, une rédaction le
+créatif, du code le professionnel). Un style choisi à la main l'emporte
+toujours. Les préférences de longueur (concis / détaillé) restent distinctes et
+continuent de s'appliquer.
+
 ## Mode simulation
 
 Permanent et étiqueté (bannière + badges « Démonstration »), **désactivé par

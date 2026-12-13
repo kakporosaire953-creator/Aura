@@ -1,4 +1,4 @@
-import type { ModeChat } from '../services/types';
+import type { ModeChat, ChoixStyleChat} from '../services/types';
 
 export type Lang = 'fr' | 'en';
 export type Theme = 'light' | 'dark';
@@ -385,6 +385,9 @@ export interface Content {
     modeAide: string;
     modeImageAide: string;
     modes: Record<ModeChat, string>;
+    style: string;
+    styleAide: string;
+    styles: Record<ChoixStyleChat, string>;
   };
 
   accueil: {
@@ -1403,6 +1406,15 @@ const contentFr: Content = {
       code: 'Code',
       recherche: 'Recherche',
     },
+    style: 'Style de réponse',
+    styleAide: 'Auto : AURA choisit selon votre demande. Un style choisi ici prime sur la détection.',
+    styles: {
+      auto: 'Style auto',
+      professionnel: 'Professionnel',
+      pedagogique: 'Pédagogique',
+      naturel: 'Naturel',
+      creatif: 'Créatif',
+    },
   },
 
   accueil: {
@@ -2381,6 +2393,15 @@ const contentEn: Content = {
       raisonnement: 'Reasoning',
       code: 'Code',
       recherche: 'Research',
+    },
+    style: 'Answer style',
+    styleAide: 'Auto: AURA chooses from your request. A style picked here overrides detection.',
+    styles: {
+      auto: 'Auto style',
+      professionnel: 'Professional',
+      pedagogique: 'Teaching',
+      naturel: 'Natural',
+      creatif: 'Creative',
     },
   },
 

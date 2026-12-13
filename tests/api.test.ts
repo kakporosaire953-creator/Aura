@@ -660,3 +660,53 @@ describe('Messages d’erreur de quota', () => {
     assert.equal(messageErreur(autre, 'image').error, 'Requête refusée.');
   });
 });
+
+describe('Style et intention dans le contrat de message', () => {
+  test('le style explicite est conservé et la décision est traçable', async () => {
+    const c = client();
+    await c('POST', '/auth/register', {
+      email: 'style@test.dev',
+      password: 'motdepasse123',
+      nom: 'Style',
+    });
+    const conv = await c('POST', '/v1/conversations', {});
+    const convId = (conv.json.conversation as Json).id as string;
+
+    const r = await c('POST', `/v1/conversations/${convId}/messages`, {
+      contenu: 'Rédige un rapport sur la filière coton',
+      style: 'creatif',
+      stream: false,
+    });
+    assert.equal(r.statut, 200);
+
+    const detail = await c('GET', `/v1/conversations/${convId}`);
+    const user = ((detail.json.messages as Json[]).find((m) => m.role === 'user') ?? {}) as Json;
+    const detection = (user.meta as Json).detection as Json;
+    assert.equal(detection.style, 'creatif');
+    assert.equal(detection.source, 'utilisateur');
+    assert.equal(detection.intention, 'creation');
+    assert.ok(Number(detection.confiance) > 0);
+  });
+
+  test('un style inconnu est ignoré, jamais une erreur', async () => {
+    const c = client();
+    await c('POST', '/auth/register', {
+      email: 'style2@test.dev',
+      password: 'motdepasse123',
+      nom: 'Style2',
+    });
+    const conv = await c('POST', '/v1/conversations', {});
+    const convId = (conv.json.conversation as Json).id as string;
+    const r = await c('POST', `/v1/conversations/${convId}/messages`, {
+      contenu: 'Explique-moi la photosynthèse',
+      style: 'inventé',
+      stream: false,
+    });
+    assert.equal(r.statut, 200);
+    const detail = await c('GET', `/v1/conversations/${convId}`);
+    const user = ((detail.json.messages as Json[]).find((m) => m.role === 'user') ?? {}) as Json;
+    const detection = (user.meta as Json).detection as Json;
+    assert.equal(detection.source, 'auto');
+    assert.equal(detection.style, 'pedagogique');
+  });
+});
