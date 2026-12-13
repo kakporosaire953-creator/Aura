@@ -8,7 +8,7 @@ Ce dépôt contient **l'application entière** : le front (React) et l'API
 principe gouverne le produit : **ce qui est annoncé comme vivant fonctionne
 réellement** ; ce qui n'existe pas est dit, jamais simulé en silence.
 
-> Dernière mise à jour de ce README : **2026-11-11** (commit `c28dd48`).
+> Dernière mise à jour de ce README : **2026-12-13** (commit `e83b5fd`, en production).
 
 ---
 
@@ -25,6 +25,10 @@ réellement** ; ce qui n'existe pas est dit, jamais simulé en silence.
 | Panneau d'administration | **Live** (code) | `AURA_ADMIN_EMAILS` côté Vercel (section 4.6) |
 | Génération d'images | **Live (opt-in)** | `GEMINI_IMAGE_MODEL` = nom exact d'un modèle d'image de la clé ; sans lui la route répond 503 et l'interface liste les modèles disponibles |
 | Pièces jointes (images) | **Live** | rien : elles voyagent dans le message (3 max, 1,8 Mo après compression) et exigent un moteur capable de les lire |
+| Actions depuis le chat (mission, brouillon, projet) | **Live** | rien — écriture uniquement après confirmation, idempotente |
+| Registre des langues (`/api/v1/languages`) | **Live** | rien ; français et anglais en production, Fon en **préparation**, sans capacité promise |
+| Détection de la langue écrite | **Live** | rien : locale, gratuite, sans appel modèle |
+| Interface bilingue pour l'international | **Live** | rien : `?lang=en` ou langue du navigateur, métadonnées de partage incluses |
 
 ---
 
@@ -46,7 +50,7 @@ Vérifications de base :
 
 ```bash
 npm run lint        # TypeScript (tsc --noEmit)
-npm test            # 292 tests (node:test + jsdom pour l'interface)
+npm test            # 530 tests (node:test + jsdom pour l'interface)
 npm run build       # build de production (vite)
 ```
 
@@ -287,7 +291,7 @@ recopier l'adresse exacte du compte.
 
 | Commande | Ce qu'elle prouve |
 |---|---|
-| `npm test` | 370 tests : auth, e-mails, IA, Google, API v1, administration, référentiel documentaire, PWA, documentation, responsive |
+| `npm test` | 530 tests : auth, e-mails, IA, Google, API v1, administration, référentiel documentaire, PWA, documentation, responsive, actions du workspace, langues |
 | `npm run verif:prod` | le build n'active aucune simulation en production |
 | `npm run verif:mail -- adresse@exemple.tld` | envoi réel, cause exacte d'un refus (401/403/422/429/réseau) |
 | `npm run diagnostic -- https://votre-site` | état public de l'API en ligne (lecture seule) |
@@ -309,6 +313,8 @@ server/                 API — source unique (dev et serverless)
   mail/                 adaptateur (brevo | resend), gabarits FR/EN
   db/                   entrepôts (KV ou fichier), modèle logique
   savoir/               référentiel documentaire (ingestion, recherche, RAG)
+  intelligence/         détection d'intention, styles, registre d'actions
+  language/             registre des langues, détection, normalisation
   v1/                   API du workspace + middlewares (limites, auth)
   export/               documents Word / PDF / tableurs / présentations
 api/index.ts            point d'entrée de la fonction serverless Vercel
@@ -324,8 +330,8 @@ scripts/                vérifications de build, de production, diagnostic
 `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`,
 `POST /api/auth/verify-email`, `POST /api/chat`, puis `/api/v1/*`
 (conversations, projets, missions, mémoire, recherche, studio, exports,
-`/me/password`, `/me/sessions`, `/me/email/renvoyer`, et pour les
-administrateurs `/admin/savoir/*`).
+`/languages`, `/actions/:type`, `/me/password`, `/me/sessions`,
+`/me/email/renvoyer`, et pour les administrateurs `/admin/savoir/*`).
 Détail : `docs/api/README.md`.
 
 ---
@@ -506,9 +512,9 @@ existants, icônes présentes, et rendu réel de chaque guide.
 | Dossier | Contenu |
 |---|---|
 | `docs/analyse/` | comptes rendus numérotés (001 → 025) : chaque correctif, sa cause, sa preuve |
-| `docs/architecture/` | vue d'ensemble, IA multi-fournisseurs, e-mails |
+| `docs/architecture/` | vue d'ensemble, IA multi-fournisseurs, e-mails, intention, langues, actions du workspace |
 | `docs/api/` | contrat des routes |
-| `docs/operations/` | activer comptes et e-mails, déploiement, redéployer Vercel |
+| `docs/operations/` | activer comptes et e-mails, déploiement, redéployer Vercel, recette navigateur, restauration KV |
 | `docs/security/` | durcissement, sessions, jetons |
 | `docs/database/` | modèle logique |
 | `docs/savoir/` | référentiel documentaire : modèle, sécurité de collecte, API d'administration, limites |
@@ -519,7 +525,12 @@ Quelques lectures utiles :
 - `docs/analyse/022-mail-gratuit-sans-domaine.md` — Brevo sans domaine ;
 - `docs/analyse/023-connexion-google.md` — OAuth, garde-fous, limites ;
 - `docs/analyse/024-mode-connexion-compte.md` — comptes Google sans mot de passe ;
-- `docs/analyse/025-chat-erreurs-ia-distinctes.md` — pourquoi le chat dit enfin la vraie cause.
+- `docs/analyse/025-chat-erreurs-ia-distinctes.md` — pourquoi le chat dit enfin la vraie cause ;
+- `docs/architecture/LANGUES.md` — pourquoi aucune compétence n'est déduite d'un code de langue ;
+- `docs/architecture/WORKSPACE-ACTIONS.md` — pourquoi une proposition n'est pas une commande ;
+- `docs/architecture/INTERNATIONAL.md` — comment la langue d'un visiteur est choisie ;
+- `docs/operations/RECETTE-NAVIGATEUR.md` — 12 minutes de parcours humain ;
+- `docs/operations/RESTAURATION-KV.md` — la procédure de sauvegarde, encore non exécutée.
 
 ---
 
@@ -548,7 +559,30 @@ procédure d'exploitation : `docs/savoir/README.md`.
 
 ---
 
-## 13. Identité
+## 13. Feuille de route — état réel
+
+Six lots du plan directeur sont livrés et déployés. Les suivants ne sont pas
+bloqués par du code.
+
+| Phase | État | Ce qui reste, honnêtement |
+|---|---|---|
+| 0 · Sécurité et documentation | **Livrée** | recette humaine des parcours navigateur |
+| 1 · Intention et personnalité | **Livrée** | — |
+| 2 · Registre des langues | **Livrée** | sélecteur de langue de conversation dans l'interface |
+| 5 · Qualité du référentiel | **Livrée** | corpus plus large (facultatif) |
+| 6 · Actions depuis le chat | **Livrée** | annulation automatique (aujourd'hui : suppression dans le module) |
+| 3 · Language Lab | **Bloquée** | stockage objet payant, licences de corpus |
+| 4 · Pilote Fon | **Bloquée** | corpus autorisés **et** locuteurs pour valider |
+| 7 · API et SDK publics | **Non commencée** | décision produit : qui l'utiliserait ? |
+| 8 · Déploiement progressif | **Non commencée** | des usages réels d'abord |
+
+Règle constante : **ce qui est annoncé comme vivant fonctionne réellement**.
+Une langue en « préparation » ne répond pas ; une action non confirmée ne
+s'écrit pas.
+
+---
+
+## 14. Identité
 
 - Logo officiel : `public/assets/` — **le fichier n'est jamais retouché**
   (ni redessiné, ni recoloré, ni déformé). L'interface l'atténue seulement à

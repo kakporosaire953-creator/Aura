@@ -32,6 +32,11 @@ export function installerNavigateur(url = 'https://aura.test/'): JSDOM {
   poser('window', w);
   poser('document', w.document);
   poser('navigator', w.navigator);
+  // jsdom annonce `en-US`. Le banc simule un navigateur français par défaut,
+  // sinon tous les tests de rendu basculeraient en anglais à cause de la
+  // détection de langue du navigateur. Les tests bilingues passent `?lang=`.
+  Object.defineProperty(w.navigator, 'language', { value: 'fr-FR', configurable: true });
+  Object.defineProperty(w.navigator, 'languages', { value: ['fr-FR'], configurable: true });
   poser('HTMLElement', w.HTMLElement);
   poser('HTMLInputElement', w.HTMLInputElement);
   poser('Element', w.Element);
