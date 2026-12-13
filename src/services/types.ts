@@ -78,6 +78,18 @@ export type ChoixStyleChat = 'auto' | 'professionnel' | 'pedagogique' | 'naturel
 
 export type ModeChat = 'conversation' | 'raisonnement' | 'code' | 'recherche';
 
+/** Action Workspace proposée par AURA — jamais exécutée sans confirmation. */
+export type PropositionActionChat = {
+  id: string;
+  type: 'creer_mission' | 'creer_creation' | 'creer_projet';
+  libelle: { fr: string; en: string };
+  effet: { fr: string; en: string };
+  impact: 'read_only' | 'reversible' | 'consequential' | 'destructive';
+  requiresConfirmation: boolean;
+  module: string;
+  inputs: Record<string, string>;
+};
+
 export type MessageChat = {
   id?: Identifiant;
   conversationId?: Identifiant;
@@ -108,6 +120,8 @@ export type MessageChat = {
       source: string;
     };
     avertissementsSavoir?: string[];
+    /** Action proposée pour ce tour : à confirmer, jamais appliquée seule. */
+    proposition?: PropositionActionChat;
   } | null;
 };
 

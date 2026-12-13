@@ -33,6 +33,7 @@ import { Icone } from '../components/ui/Icone';
 import { Sources } from '../components/ui/Sources';
 import { Capture } from '../components/ui/Capture';
 import { CreerImage } from '../components/ui/CreerImage';
+import { PropositionAction } from '../components/ui/PropositionAction';
 import { captureDisponible, capturePossible, ecranDisponible } from '../app/capture';
 import { causeRefusMedia, messageRefus, microAccessible } from '../app/acces';
 
@@ -120,6 +121,11 @@ const MessageBulle: React.FC<{
               <p className="msg-note msg-sans-recherche">
                 <Icone nom="circle-info" /> {t.ws.sansRechercheNote}
               </p>
+            )}
+            {/* Action proposée : rien n'est écrit avant le clic, et le
+                serveur refuse un doublon par identifiant de proposition. */}
+            {message.meta?.proposition && (
+              <PropositionAction proposition={message.meta.proposition} />
             )}
             {message.meta?.sourcesWeb && message.meta.sourcesWeb.length > 0 && (
               <div className="msg-sources-web">

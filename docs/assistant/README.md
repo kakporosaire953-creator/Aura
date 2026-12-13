@@ -567,3 +567,15 @@ Détail technique : `docs/architecture/INTELLIGENCE-INTENTION-STYLES.md`.
   à défaut, « date de publication inconnue » — jamais une date inventée.
 
 Mesures et décisions : `docs/operations/PHASE-5-QUALITE-REFERENTIEL.md`.
+
+## Actions depuis le Chat (phase 6)
+
+Une demande de planification, de rédaction ou de création de projet peut
+produire une **proposition** affichée sous la réponse : mission, brouillon
+Studio, projet. Rien n'est écrit avant le clic sur **Confirmer** — et deux
+clics ne créent qu'un objet (idempotence par identifiant de proposition).
+
+Une demande ambiguë, du code, une salutation, ou un mode explicite
+(`code`, `raisonnement`, `recherche`) ne produisent **aucune** proposition.
+
+Détail : `docs/architecture/WORKSPACE-ACTIONS.md`.

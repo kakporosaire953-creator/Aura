@@ -24,6 +24,7 @@ import type {
   ModeChat,
   Mission,
   PieceJointeChat,
+  PropositionActionChat,
   PrioriteMission,
   SessionActive,
   Projet,
@@ -132,6 +133,27 @@ export async function supprimerConversation(id: string): Promise<ReponseApi<void
  * `regenerer: true` régénère la dernière réponse sans créer de message
  * utilisateur (le serveur reprend le dernier message de l'utilisateur).
  */
+/**
+ * Exécute une action Workspace **confirmée** par la personne.
+ *
+ * `propositionId` sert d'idempotence côté serveur : deux clics ne créent
+ * qu'un objet.
+ */
+export async function executerAction(
+  type: PropositionActionChat['type'],
+  propositionId: string,
+  inputs: Record<string, string>,
+): Promise<
+  ReponseApi<{
+    action: string;
+    module: string;
+    objet: { id: string } & Record<string, unknown>;
+    deja: boolean;
+  }>
+> {
+  return apiAppel(`/actions/${type}`, { methode: 'POST', corps: { propositionId, inputs } });
+}
+
 export async function envoyerMessage(
   conversationId: string,
   contenu: string,

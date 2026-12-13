@@ -8716,3 +8716,23 @@ svg {
   .savoir-journal li { grid-template-columns: 1fr; gap: 0.15rem; }
   .savoir-bloc { padding: 0.8rem; }
 }
+
+/* ── Proposition d'action dans le Chat ── */
+.proposition {
+  margin-top: 0.8rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--verre-trait);
+  border-left: 3px solid var(--feu);
+  border-radius: 0.9rem;
+  background: var(--papier);
+  display: grid;
+  gap: 0.45rem;
+}
+.proposition-entete { display: flex; align-items: center; gap: 0.45rem; margin: 0; }
+.proposition-entete .icone { color: var(--feu); }
+.proposition-effet { margin: 0; color: var(--encre-2); font-size: 0.94rem; }
+.proposition-detail { margin: 0; font-style: italic; overflow-wrap: anywhere; }
+.proposition-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.2rem; }
+.proposition-resultat { margin: 0; color: var(--encre-2); }
+.proposition-resultat a { color: var(--feu); text-decoration: underline; }
+.proposition-erreur { margin: 0; color: var(--feu); font-size: 0.9rem; }

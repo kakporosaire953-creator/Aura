@@ -545,6 +545,12 @@ export interface Content {
     aideIaPlaceholder: string;
     aideIaNote: string;
     propositionTitre: string;
+    propositionActionTitre: string;
+    propositionConfirmer: string;
+    propositionIgnorer: string;
+    propositionEnvoi: string;
+    propositionCree: string;
+    propositionOuvrir: string;
     validerProposition: string;
     statutAFaire: string;
     statutEnCours: string;
@@ -1579,6 +1585,12 @@ const contentFr: Content = {
     aideIaPlaceholder: 'Décrivez votre objectif…',
     aideIaNote: 'AURA propose un plan — vous validez ou modifiez avant tout enregistrement.',
     propositionTitre: 'Proposition de missions',
+    propositionActionTitre: 'Action proposée',
+    propositionConfirmer: 'Confirmer',
+    propositionIgnorer: 'Ignorer',
+    propositionEnvoi: 'Enregistrement…',
+    propositionCree: 'C’est fait.',
+    propositionOuvrir: 'Ouvrir le module',
     validerProposition: 'Valider et créer',
     statutAFaire: 'À faire',
     statutEnCours: 'En cours',
@@ -2565,6 +2577,12 @@ const contentEn: Content = {
     aideIaPlaceholder: 'Describe your goal…',
     aideIaNote: 'AURA suggests a plan — you validate or edit before anything is saved.',
     propositionTitre: 'Proposed missions',
+    propositionActionTitre: 'Proposed action',
+    propositionConfirmer: 'Confirm',
+    propositionIgnorer: 'Dismiss',
+    propositionEnvoi: 'Saving…',
+    propositionCree: 'Done.',
+    propositionOuvrir: 'Open the module',
     validerProposition: 'Validate and create',
     statutAFaire: 'To do',
     statutEnCours: 'In progress',

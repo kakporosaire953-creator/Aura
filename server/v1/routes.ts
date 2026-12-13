@@ -36,6 +36,7 @@ import { preparerSavoir } from '../savoir/rag.js';
 import * as serviceIa from '../ai/service.js';
 import { ErreurAi, quotaAtteint } from '../ai/errors.js';
 import { detecterIntention } from '../intelligence/intent.js';
+import { proposerAction } from '../intelligence/actions.js';
 import { resoudreStyle } from '../intelligence/styles.js';
 import { rechercheAutomatique } from '../ai/config.js';
 import { enregistrerUsage, consommationParFournisseur } from '../ai/usage.js';
@@ -46,6 +47,7 @@ import { createRoutesCompte } from './routesCompte.js';
 import { createRoutesAdmin } from './routesAdmin.js';
 import { createRoutesSavoir } from './routesSavoir.js';
 import { createRoutesCreation } from './routesCreation.js';
+import { createRoutesActions } from './routesActions.js';
 import {
   empreinteJeton,
   lireJetonSession,
@@ -624,6 +626,15 @@ export function createApiV1(): express.Router {
         }) };
       };
       let { d: detection, s: style } = classer(contenu ?? '', pieces.length);
+      /**
+       * Proposition d'action : calculée, jamais exécutée. Elle n'apparaît que
+       * si une intention claire la justifie (voir proposerAction).
+       */
+      const proposition = proposerAction({
+        question: contenu ?? '',
+        detection,
+        mode,
+      });
       const veutStream =
         corps.stream === true ||
         (req.headers.accept ?? '').includes('text/event-stream');
@@ -776,6 +787,9 @@ export function createApiV1(): express.Router {
             ...(erreur ? { erreur } : {}),
             ...(sourcesWeb && sourcesWeb.length ? { sourcesWeb } : {}),
             ...(horsRecherche ? { sansRecherche: true } : {}),
+            // Une proposition ne s'affiche que si la réponse a bien été
+            // produite : sur une erreur, proposer une action serait trompeur.
+            ...(proposition && statut === 'genere' ? { proposition } : {}),
             memoiresUtilisees: ctx.memoiresUtilisees,
             ...(ctx.references.length ? { references: ctx.references } : {}),
             ...(savoir?.avertissements.length ? { avertissementsSavoir: savoir.avertissements } : {}),
@@ -928,6 +942,7 @@ export function createApiV1(): express.Router {
   // Modules de travail et de création (projets, missions, mémoire, recherche, studio).
   v1.use(createRoutesTravail());
   v1.use(createRoutesCreation());
+  v1.use('/actions', createRoutesActions());
 
   return v1;
 }
