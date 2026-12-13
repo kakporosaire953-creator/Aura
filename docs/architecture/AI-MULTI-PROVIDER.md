@@ -1,9 +1,19 @@
 # Architecture IA multi-fournisseurs d'AURA
 
-> **État : clés API non encore configurées.** L'architecture est prête à les
-> recevoir ; les appels réels aux fournisseurs restent à valider après ajout
-> des clés (voir § « Configuration après la mission »). Tout ce qui a été
-> testé sans clé est listé dans § « Tests disponibles ».
+> **État au 12 décembre 2026.** Ce document décrit l'architecture du code ;
+> il ne prouve pas la configuration d'un environnement donné.
+>
+> - **Production** (`aura-seven-mocha-51.vercel.app`) : Gemini configuré et
+>   utilisé ; `/api/v1/capabilities` déclare `assistant`, `streaming`,
+>   `sortieStructuree`, `lectureImages`, `recherche`, `studio`, `images` et
+>   `fichiers` à `ok: true` (relevé du 12/12/2026, commit `038f6b8`).
+> - **Local / CI** : aucun secret n'est committé ; les tests tournent avec des
+>   fournisseurs simulés (stubs HTTP aux formats réels).
+> - Ce qui reste **non prouvé** : la qualité des réponses de chaque modèle,
+>   les quotas réels des paliers gratuits, et tout parcours navigateur.
+>
+> Le registre daté par environnement est dans
+> `docs/operations/CAPACITES-ENVIRONNEMENTS.md`.
 
 ## 1. Architecture générale
 
@@ -199,18 +209,27 @@ Aucun composant métier n'est modifié.
 **Testé** : toute la chaîne avec fournisseurs simulés (stubs HTTP aux
 formats d'API réels Gemini et OpenAI-compatible), le mode sans clé, les
 règles de repli, les contrats de streaming.
-**Restant à vérifier avec les clés** : les appels réels aux trois
-fournisseurs (génération, streaming, sorties structurées, grounding), les
-modèles par défaut choisis (`GEMINI_MODEL`, `GROQ_MODEL`,
-`OPENROUTER_MODEL` — ajustables), les quotas et limites réels.
+**Vérifié en production** : génération et streaming Gemini, lecture d'images,
+grounding (sources réellement transmises), repli sur quota.
+**Restant à vérifier** : les appels réels à Groq et OpenRouter (aucune clé de
+ces fournisseurs n'est prouvée en production), la qualité par modèle, les
+quotas réels des paliers gratuits (voir le registre des capacités).
 
 ## 11. Limites connues
 
 - la recherche sourcée dépend du grounding Google (capacité `sources` :
   seul Gemini l'implémente actuellement) — sans clé Gemini, Explorer
   déclare honnêtement la recherche indisponible ;
-- la génération d'images et les pièces jointes restent indisponibles
-  (stockage objet non configuré) ;
+- la génération d'images est **opt-in** : sans `GEMINI_IMAGE_MODEL`, la route
+  répond `503 modele-indisponible` et l'interface liste les modèles réellement
+  présents sur la clé — aucune image n'est inventée ;
+- les pièces jointes sont des **images** (3 max, 1,8 Mo après compression)
+  transmises dans le message : **aucun stockage objet** n'intervient. Ce qui
+  conditionne la fonction, c'est la présence d'un moteur capable de lire une
+  image (Gemini aujourd'hui). L'import PDF/DOCX dans le Chat n'existe pas ;
+- la recherche web automatique est active en conversation (hors mode `code`) ;
+  `AURA_RECHERCHE_AUTO=0` la coupe. Si le quota tombe, la réponse est
+  redemandée sans recherche et l'interface le dit (`meta.sansRecherche`) ;
 - `OPENROUTER_MODEL` par défaut (`openai/gpt-4o-mini`) est un choix
   conservateur et multimodal : l'entrée image est déclarée `false` tant
   qu'un modèle vision n'est pas configuré explicitement (constante de
