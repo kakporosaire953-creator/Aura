@@ -216,6 +216,65 @@ async function principal() {
     ligne('attention', `Récupération : réponse inattendue (HTTP ${oubli.status})`);
   }
 
+  /* 8. Les garanties des phases 2 et 6 tiennent-elles en production ?
+        Trois sondes en lecture seule : registre des langues, garde
+        d'authentification devant les actions, capacités déclarées. */
+  const langues = await appel('/api/v1/languages');
+  const corpsLangues = await json(langues);
+  if (langues.status === 404) {
+    ligne('attention', 'Registre des langues absent', 'Déploiement antérieur à la phase 2.');
+  } else if (langues.status !== 200) {
+    ligne('echec', `GET /api/v1/languages répond ${langues.status}`, 'Le registre doit être lisible sans compte.');
+  } else {
+    const fon = (corpsLangues.langues ?? []).find((l) => l.id === 'fon');
+    const selection = corpsLangues.selectionnables ?? [];
+    const promesses = (corpsLangues.generation ?? []).filter((l) => l !== 'fr' && l !== 'en');
+    if (!fon) {
+      ligne('echec', 'Le registre ne contient pas le Fon', 'Une langue annoncée doit exister au registre, même sans capacité.');
+    } else if (fon.statut === 'production' || fon.taches?.generation !== 'non-evalue') {
+      ligne('echec', 'Le Fon est déclaré capable alors qu’aucune évaluation n’existe', 'Promesse non tenue : corrigez le registre avant d’exposer l’interface.');
+    } else if (promesses.length > 0) {
+      ligne('echec', `Génération annoncée hors production : ${promesses.join(', ')}`);
+    } else {
+      ligne(
+        'ok',
+        'Registre des langues cohérent',
+        `Fon en « ${fon.statut} » · sélectionnables : ${selection.join(', ') || 'aucune'}`,
+      );
+    }
+  }
+
+  const action = await appel('/api/v1/actions/creer_mission', {
+    method: 'POST',
+    corps: { propositionId: 'diagnostic-sans-session', entrees: {} },
+  });
+  if (action.status === 401 || action.status === 403) {
+    ligne('ok', 'Les actions refusent une requête sans session', `HTTP ${action.status} — l’authentification précède la validation`);
+  } else if (action.status === 404) {
+    ligne('attention', 'Route /actions absente', 'Déploiement antérieur à la phase 6.');
+  } else {
+    ligne(
+      'echec',
+      `Une action sans session répond ${action.status}`,
+      'Un refus d’authentification est attendu avant toute lecture du corps : vérifiez l’ordre des middlewares.',
+    );
+  }
+
+  const capacites = await appel('/api/v1/capabilities');
+  const corpsCapacites = await json(capacites);
+  if (capacites.status !== 200) {
+    ligne('attention', `GET /api/v1/capabilities répond ${capacites.status}`);
+  } else {
+    const enEchec = Object.entries(corpsCapacites)
+      .filter(([, v]) => v && typeof v === 'object' && 'ok' in v && v.ok !== true)
+      .map(([k]) => k);
+    if (enEchec.length > 0) {
+      ligne('attention', `Capacités en échec : ${enEchec.join(', ')}`);
+    } else {
+      ligne('ok', 'Toutes les capacités déclarées sont opérationnelles');
+    }
+  }
+
   conclure();
 }
 
