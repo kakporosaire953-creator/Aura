@@ -7,6 +7,7 @@
 
 import type { ReferenceUtilisee } from '../savoir/types.js';
 import type { PropositionAction } from '../intelligence/actions.js';
+import type { LangueId } from '../language/types.js';
 
 export type Identifiant = string; // id opaque court (chrono + aléatoire)
 
@@ -193,6 +194,11 @@ export type Message = {
      * exécution : elle n'est appliquée qu'après confirmation explicite.
      */
     proposition?: PropositionAction;
+    /**
+     * Langue retenue pour ce tour et ce que la détection en pensait. Sert à
+     * comprendre une réponse « dans la mauvaise langue » sans lire le message.
+     */
+    langue?: { retenue: 'fr' | 'en'; detectee: LangueId; confiance: number; incertain: boolean };
   } | null;
 };
 

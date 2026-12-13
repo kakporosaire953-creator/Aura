@@ -37,6 +37,8 @@ import * as serviceIa from '../ai/service.js';
 import { ErreurAi, quotaAtteint } from '../ai/errors.js';
 import { detecterIntention } from '../intelligence/intent.js';
 import { proposerAction } from '../intelligence/actions.js';
+import { languesPour, languesSelectionnables, registrePublic } from '../language/registry.js';
+import { detecterLangue } from '../language/detect.js';
 import { resoudreStyle } from '../intelligence/styles.js';
 import { rechercheAutomatique } from '../ai/config.js';
 import { enregistrerUsage, consommationParFournisseur } from '../ai/usage.js';
@@ -381,6 +383,21 @@ export function createApiV1(): express.Router {
     }),
   );
 
+  /**
+   * Registre des langues — lecture seule, sans secret.
+   *
+   * Une langue n'y figure comme utilisable que si ses tâches ont été testées :
+   * le Fon est présent, en `preparation`, sans capacité promise.
+   */
+  v1.get('/languages', asyncRoute(async (_req, res) => {
+    res.json({
+      langues: registrePublic(),
+      selectionnables: languesSelectionnables(),
+      traduction: languesPour('traduction', 'production'),
+      generation: languesPour('generation', 'production'),
+    });
+  }));
+
   v1.get('/capabilities', asyncRoute(async (req, res) => {
     const r = req as ReqV1;
     const comptesActifs = r.comptes!.mode !== 'indisponible';
@@ -654,6 +671,22 @@ export function createApiV1(): express.Router {
         noter: (t: Parameters<typeof enregistrerUsage>[1]) => enregistrerUsage(r.donnees, t),
       };
 
+      // Langue de l'interface ≠ langue de la conversation. En préférence
+      // « auto », on écoute ce que la personne **écrit** ; l'interface ne sert
+      // que de repli. Seules les langues réellement en production (fr, en)
+      // peuvent recevoir une réponse — le Fon n'est pas annoncé.
+      const langueInterface: 'fr' | 'en' =
+        (req.body as { langue?: string })?.langue === 'en' ? 'en' : 'fr';
+      const langueDetectee = detecterLangue(contenu ?? '', { defaut: langueInterface });
+      const langueAuto: 'fr' | 'en' =
+        !langueDetectee.incertain && (langueDetectee.langue === 'fr' || langueDetectee.langue === 'en')
+          ? langueDetectee.langue
+          : langueInterface;
+      const langue =
+        r.compte!.preferences.langueReponse === 'auto'
+          ? langueAuto
+          : r.compte!.preferences.langueReponse;
+
       const maintenant = new Date().toISOString();
       let messageUser!: Message;
 
@@ -694,6 +727,18 @@ export function createApiV1(): express.Router {
                   }
               : {}),
             ...(mode !== 'conversation' ? { mode } : {}),
+            // Langue retenue et son incertitude : utile pour comprendre une
+            // réponse « dans la mauvaise langue » sans exposer le message.
+            ...(estRegeneration
+              ? {}
+              : {
+                  langue: {
+                    retenue: langue,
+                    detectee: langueDetectee.langue,
+                    confiance: langueDetectee.confiance,
+                    incertain: langueDetectee.incertain,
+                  },
+                }),
             // Trace de la décision : lisible, sans le texte du message.
             ...(estRegeneration
               ? {}
@@ -720,11 +765,6 @@ export function createApiV1(): express.Router {
       const memoires = r.compte!.preferences.utiliserMemoire
         ? await r.donnees!.memoires({ actives: true })
         : [];
-      const langue = r.compte!.preferences.langueReponse === 'auto'
-        ? (req.body as { langue?: string })?.langue === 'en'
-          ? 'en'
-          : 'fr'
-        : r.compte!.preferences.langueReponse;
       // Référentiel documentaire : jamais systématique — le détecteur décide,
       // et seuls les passages réellement transmis seront cités.
       const savoir = contenu?.trim()

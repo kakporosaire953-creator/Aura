@@ -579,3 +579,18 @@ Une demande ambiguë, du code, une salutation, ou un mode explicite
 (`code`, `raisonnement`, `recherche`) ne produisent **aucune** proposition.
 
 Détail : `docs/architecture/WORKSPACE-ACTIONS.md`.
+
+## Langues (phase 2)
+
+Registre dans `server/language/registry.ts` : état **par tâche**, jamais déduit
+d'un code de langue. Français et anglais en production ; Fon, yoruba, dendi et
+bariba en `preparation`, avec **aucune capacité promise**.
+
+- `GET /api/v1/languages` expose le registre (sans secret) et les langues
+  réellement sélectionnables.
+- En préférence `auto`, la réponse suit ce que la personne **écrit** ; si la
+  détection est incertaine ou vise une langue non produite, repli sur la langue
+  d'interface — jamais de fausse promesse en Fon.
+- La normalisation linguistique ne retire **jamais** accents, tons ni ɖ/ɛ/ɔ.
+
+Détail : `docs/architecture/LANGUES.md`.

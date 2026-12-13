@@ -122,6 +122,8 @@ export type MessageChat = {
     avertissementsSavoir?: string[];
     /** Action proposée pour ce tour : à confirmer, jamais appliquée seule. */
     proposition?: PropositionActionChat;
+    /** Langue retenue et incertitude de la détection. */
+    langue?: { retenue: 'fr' | 'en'; detectee: string; confiance: number; incertain: boolean };
   } | null;
 };
 
