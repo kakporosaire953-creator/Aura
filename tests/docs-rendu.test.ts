@@ -31,6 +31,7 @@ const magasin = new Map<string, string>();
   localStorage: globalThis.localStorage,
   scrollTo() {},
   location: { pathname: '/', search: '' },
+  navigator: { language: 'fr-FR', languages: ['fr-FR'] },
   history: { replaceState() {} },
 };
 

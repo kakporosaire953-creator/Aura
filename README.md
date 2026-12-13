@@ -28,6 +28,7 @@ réellement** ; ce qui n'existe pas est dit, jamais simulé en silence.
 | Actions depuis le chat (mission, brouillon, projet) | **Live** | rien — écriture uniquement après confirmation, idempotente |
 | Registre des langues (`/api/v1/languages`) | **Live** | rien ; français et anglais en production, Fon en **préparation**, sans capacité promise |
 | Détection de la langue écrite | **Live** | rien : locale, gratuite, sans appel modèle |
+| Interface bilingue pour l'international | **Live** | rien : `?lang=en` ou langue du navigateur, métadonnées de partage incluses |
 
 ---
 
@@ -527,6 +528,7 @@ Quelques lectures utiles :
 - `docs/analyse/025-chat-erreurs-ia-distinctes.md` — pourquoi le chat dit enfin la vraie cause ;
 - `docs/architecture/LANGUES.md` — pourquoi aucune compétence n'est déduite d'un code de langue ;
 - `docs/architecture/WORKSPACE-ACTIONS.md` — pourquoi une proposition n'est pas une commande ;
+- `docs/architecture/INTERNATIONAL.md` — comment la langue d'un visiteur est choisie ;
 - `docs/operations/RECETTE-NAVIGATEUR.md` — 12 minutes de parcours humain ;
 - `docs/operations/RESTAURATION-KV.md` — la procédure de sauvegarde, encore non exécutée.
 
