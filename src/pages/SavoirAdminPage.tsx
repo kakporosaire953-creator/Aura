@@ -62,6 +62,7 @@ const L = {
     texte: 'Texte du document',
     titreChamp: 'Titre',
     domaine: 'Domaine',
+    referentiels: { documentaire: 'Référentiel documentaire', culturel: 'Référentiel culturel' },
     niveau: 'Niveau d’autorité',
     organisme: 'Organisme',
     pays: 'Pays (ISO 2)',
@@ -121,6 +122,7 @@ const L = {
     texte: 'Document text',
     titreChamp: 'Title',
     domaine: 'Domain',
+    referentiels: { documentaire: 'Documentary reference', culturel: 'Cultural reference' },
     niveau: 'Authority level',
     organisme: 'Organisation',
     pays: 'Country (ISO 2)',
@@ -479,6 +481,13 @@ export const SavoirAdminPage: React.FC = () => {
                 <div className="savoir-meta">
                   <span>{r.organisme}</span>
                   <span>{t.domaines[r.domaine] ?? r.domaine}</span>
+                  {/* Le référentiel est affiché : une fiche culturelle et une
+                      circulaire ne se vérifient pas de la même façon. */}
+                  <span className="savoir-referentiel">
+                    {(r.referentiel ?? 'documentaire') === 'culturel'
+                      ? t.referentiels.culturel
+                      : t.referentiels.documentaire}
+                  </span>
                   <span>{r.pays}</span>
                   <span>
                     {r.segments} {t.segments}

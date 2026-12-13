@@ -17,8 +17,8 @@ import { plonger } from './plongement.js';
 import type { Encodeur } from './plongement.js';
 import { listerRessources, lireIndex } from './stockage.js';
 import { mots } from './texte.js';
-import type { IndexRessource, NiveauAutorite, Ressource } from './types.js';
-import { estUtilisable } from './types.js';
+import type { IndexRessource, NiveauAutorite, Referentiel, Ressource } from './types.js';
+import { estUtilisable, referentielDe } from './types.js';
 import { cosinus, dequantifier } from './vecteurs.js';
 
 export type Passage = {
@@ -28,6 +28,7 @@ export type Passage = {
   url: string | null;
   niveau: NiveauAutorite;
   domaine: string;
+  referentiel: Referentiel;
   pays: string;
   publication: string | null;
   verification: string | null;
@@ -41,6 +42,12 @@ export type OptionsRecherche = {
   question: string;
   /** Restriction explicite (détection automatique sinon). */
   domaines?: string[];
+  /**
+   * Restreindre à un ou plusieurs référentiels. Absent = tous, pour ne pas
+   * changer le comportement existant ; la séparation est disponible, pas
+   * imposée silencieusement.
+   */
+  referentiels?: Referentiel[];
   pays?: string[];
   limite?: number;
   /** Encodeur injecté (tests ou fournisseur futur). */
@@ -124,6 +131,7 @@ export async function rechercher(opts: OptionsRecherche): Promise<ResultatRecher
   const ressources = toutes.filter((r) => {
     if (!estUtilisable(r)) return false;
     if (opts.domaines?.length && !opts.domaines.includes(r.domaine)) return false;
+    if (opts.referentiels?.length && !opts.referentiels.includes(referentielDe(r))) return false;
     if (opts.pays?.length && !opts.pays.includes(r.pays)) return false;
     return true;
   });
@@ -226,6 +234,7 @@ export async function rechercher(opts: OptionsRecherche): Promise<ResultatRecher
         url: r.url,
         niveau: r.niveau,
         domaine: r.domaine,
+        referentiel: referentielDe(r),
         pays: r.pays,
         publication: r.publication,
         verification: r.verification,

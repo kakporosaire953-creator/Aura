@@ -8681,6 +8681,7 @@ svg {
 .savoir-ressource-titre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
 .savoir-ressource-titre strong { overflow-wrap: anywhere; }
 .savoir-niveau { font-size: 0.72rem; color: var(--encre-3); }
+.savoir-referentiel { color: var(--feu); }
 .savoir-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--encre-3); }
 .savoir-meta > span::after { content: '·'; margin-left: 0.4rem; }
 .savoir-meta > span:last-child::after { content: ''; }

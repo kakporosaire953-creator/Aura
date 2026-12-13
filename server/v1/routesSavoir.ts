@@ -172,6 +172,7 @@ export function createRoutesSavoir(): express.Router {
           titre: typeof corps.titre === 'string' ? corps.titre : undefined,
           description: typeof corps.description === 'string' ? corps.description : undefined,
           domaine,
+          referentiel: corps.referentiel === 'culturel' ? 'culturel' : corps.referentiel === 'documentaire' ? 'documentaire' : undefined,
           pays: typeof corps.pays === 'string' ? corps.pays : undefined,
           organisme: typeof corps.organisme === 'string' ? corps.organisme : undefined,
           niveau: niveau as NiveauAutorite,

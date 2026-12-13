@@ -86,6 +86,7 @@ function referenceDe(passage: Passage, etiquette: string): ReferenceUtilisee {
     titre: passage.titre,
     organisme: passage.organisme,
     domaine: passage.domaine as DomaineId,
+    referentiel: passage.referentiel,
     niveau: passage.niveau,
     pays: passage.pays,
     url: passage.url,

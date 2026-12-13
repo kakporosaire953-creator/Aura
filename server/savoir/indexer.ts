@@ -32,6 +32,7 @@ import type {
   EtapeIngestion,
   LangueRessource,
   NiveauAutorite,
+  Referentiel,
   Ressource,
   Segment,
   TypeRessource,
@@ -46,6 +47,8 @@ export type DemandeIngestion = {
   titre?: string;
   description?: string;
   domaine: DomaineId;
+  /** `documentaire` (défaut) ou `culturel` ; déduit du domaine culture si omis. */
+  referentiel?: Referentiel;
   pays?: string;
   organisme?: string;
   niveau: NiveauAutorite;
@@ -172,6 +175,7 @@ function construireRessource(
     titre: (champs.titre ?? demande.titre ?? 'Document sans titre').slice(0, 300),
     description: (demande.description ?? '').slice(0, 800),
     domaine: demande.domaine,
+    referentiel: demande.referentiel ?? (demande.domaine === 'culture' ? 'culturel' : 'documentaire'),
     sousDomaine: demande.sousDomaine ?? null,
     pays: (demande.pays ?? 'BJ').toUpperCase().slice(0, 2),
     organisme: demande.organisme ?? 'Organisme non précisé',

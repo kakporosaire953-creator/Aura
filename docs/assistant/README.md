@@ -554,3 +554,16 @@ confiance. Aucun appel IA pour cela — des règles, testées.
   confiance, style, source. Jamais un extrait du texte.
 
 Détail technique : `docs/architecture/INTELLIGENCE-INTENTION-STYLES.md`.
+
+## Référentiel : pluriels, référentiels séparés, fraîcheur (phase 5)
+
+- **Pluriels** : `mots()` réduit le `s` final (jamais un mot invariant, jamais
+  avant 5 lettres). Mesuré : rappel@3 12/13 → 13/13 sur le jeu d'évaluation.
+- **Référentiels** : chaque ressource porte `documentaire` ou `culturel`
+  (`culture` → `culturel` par défaut, surchargeable). La recherche accepte un
+  filtre `referentiels` ; **sans filtre, rien ne change**.
+- **Fraîcheur** : une ressource hors fenêtre reste consultable, porte l'alerte
+  « à revérifier » et la recherche avertit. La date de vérification est citée ;
+  à défaut, « date de publication inconnue » — jamais une date inventée.
+
+Mesures et décisions : `docs/operations/PHASE-5-QUALITE-REFERENTIEL.md`.
