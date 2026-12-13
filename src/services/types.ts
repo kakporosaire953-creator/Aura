@@ -73,6 +73,9 @@ export type PieceJointeChat = {
 };
 
 /** Modes de travail proposés — jamais un nom de fournisseur ou de modèle. */
+/** Style de réponse choisissable ; `auto` laisse AURA décider. */
+export type ChoixStyleChat = 'auto' | 'professionnel' | 'pedagogique' | 'naturel' | 'creatif';
+
 export type ModeChat = 'conversation' | 'raisonnement' | 'code' | 'recherche';
 
 export type MessageChat = {
@@ -97,6 +100,13 @@ export type MessageChat = {
     sourcesWeb?: Array<{ titre: string; url: string; extrait?: string }>;
     /** Recherche demandée mais impossible (quota) : réponse de mémoire. */
     sansRecherche?: boolean;
+    /** Décision prise pour ce tour (lecture seule, sans le texte du message). */
+    detection?: {
+      intention: string;
+      confiance: number;
+      style: string;
+      source: string;
+    };
     avertissementsSavoir?: string[];
   } | null;
 };

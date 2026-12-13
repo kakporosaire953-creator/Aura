@@ -35,6 +35,8 @@ import { construireContexte, versMessagesModele } from '../services/contexte.js'
 import { preparerSavoir } from '../savoir/rag.js';
 import * as serviceIa from '../ai/service.js';
 import { ErreurAi, quotaAtteint } from '../ai/errors.js';
+import { detecterIntention } from '../intelligence/intent.js';
+import { resoudreStyle } from '../intelligence/styles.js';
 import { rechercheAutomatique } from '../ai/config.js';
 import { enregistrerUsage, consommationParFournisseur } from '../ai/usage.js';
 import type { ImageAi, MessageAi } from '../ai/types.js';
@@ -610,6 +612,18 @@ export function createApiV1(): express.Router {
         invalide(res, { contenu: 'invalide' });
         return;
       }
+
+      // Intention du tour : détection déterministe, sans appel IA. Elle ne
+      // remplace pas le mode choisi — elle l'éclaire et décide du style.
+      const classer = (question: string, images: number) => {
+        const d = detecterIntention({ question, mode, images });
+        return { d, s: resoudreStyle({
+          explicite: corps.style,
+          preference: r.compte!.preferences.tonReponse,
+          detection: d,
+        }) };
+      };
+      let { d: detection, s: style } = classer(contenu ?? '', pieces.length);
       const veutStream =
         corps.stream === true ||
         (req.headers.accept ?? '').includes('text/event-stream');
@@ -642,6 +656,9 @@ export function createApiV1(): express.Router {
           return;
         }
         messageUser = dernierUser;
+        // Une régénération reprend la demande d'origine : c'est elle qu'on
+        // classe, pas la chaîne vide envoyée par l'interface.
+        ({ d: detection, s: style } = classer(dernierUser.contenu, 0));
         for (const m of historiqueExistant) {
           if (m.role === 'assistant') await r.donnees!.supprimerMessage(conv.id, m.id);
         }
@@ -666,6 +683,17 @@ export function createApiV1(): express.Router {
                   }
               : {}),
             ...(mode !== 'conversation' ? { mode } : {}),
+            // Trace de la décision : lisible, sans le texte du message.
+            ...(estRegeneration
+              ? {}
+              : {
+                  detection: {
+                    intention: detection.intention,
+                    confiance: detection.confiance,
+                    style: style.style,
+                    source: style.source,
+                  },
+                }),
           },
         });
 
@@ -696,6 +724,7 @@ export function createApiV1(): express.Router {
         langue,
         projet,
         recherche: avecRecherche(mode),
+        style: style.style,
         memoires: [...memoires].sort((a, b) => (a.cree < b.cree ? 1 : -1)),
         savoir:
           savoir?.bloc && savoir.references.length > 0
@@ -711,6 +740,7 @@ export function createApiV1(): express.Router {
       const messagesModele: MessageAi[] = versMessagesModele(historique);
 
       const piecesAEnvoyer = pieces.length ? pieces : (messageUser.meta?.piecesJointes ?? []);
+
       const modeEffectif = (pieces.length ? 'image' : mode) as
         | 'conversation'
         | 'raisonnement'

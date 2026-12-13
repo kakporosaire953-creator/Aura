@@ -537,3 +537,20 @@ un échec — un réessai ne coûte pas un nouveau choix de fichier.
 
 Rappel utile : `AURA_RECHERCHE_AUTO=0` réserve le quota au mode Recherche,
 donc en laisse davantage pour la lecture d'images.
+
+## Intention et style (phase 1)
+
+Depuis la phase 1, chaque tour est classé avant génération : intention
+produit (`code`, `creation`, `recherche_actuelle`, `analyse_visuelle`,
+`traduction`, `planification`, `explication`, `conversation`, `ambigu`) et
+confiance. Aucun appel IA pour cela — des règles, testées.
+
+- Le classement **n'exécute rien** : il éclaire le style et la trace.
+- Une demande vague est déclarée `ambigu` avec `clarification: true`.
+- Un style explicite (sélecteur du composeur) prime sur la détection ; une
+  préférence pédagogique enregistrée prime sur la détection mais pas sur un
+  choix explicite.
+- `meta.detection` sur le message utilisateur garde la décision : intention,
+  confiance, style, source. Jamais un extrait du texte.
+
+Détail technique : `docs/architecture/INTELLIGENCE-INTENTION-STYLES.md`.

@@ -15,6 +15,7 @@ import type {
   AdminStatistiques,
   AdminUtilisateur,
   Capabilities,
+  ChoixStyleChat,
   CompteV1,
   Conversation,
   Creation,
@@ -146,6 +147,8 @@ export async function envoyerMessage(
     /** false : l'image sert au modèle mais n'est pas enregistrée. */
     conserverImages?: boolean;
     mode?: ModeChat;
+    /** Style explicite ; `auto` (défaut) laisse la détection décider. */
+    style?: ChoixStyleChat;
   } = {},
 ): Promise<
   ReponseApi<{ message: MessageChat; reponse: MessageChat; interrompu?: boolean }>
@@ -166,6 +169,7 @@ export async function envoyerMessage(
         ...(opts.piecesJointes?.length ? { piecesJointes: opts.piecesJointes } : {}),
         ...(opts.conserverImages === false ? { conserverImages: false } : {}),
         ...(opts.mode && opts.mode !== 'conversation' ? { mode: opts.mode } : {}),
+        ...(opts.style && opts.style !== 'auto' ? { style: opts.style } : {}),
       }),
       signal: opts.signal,
     });

@@ -6,7 +6,13 @@ import { simulationActivee } from '../app/simulation';
 import { Markdown } from '../components/ui/Markdown';
 import { EtatChargement, EtatErreur, EtatVide, Dialogue } from '../components/ui/Primitives';
 import * as api from '../services/api';
-import type { Conversation, MessageChat, ModeChat, PieceJointeChat } from '../services/types';
+import type {
+  ChoixStyleChat,
+  Conversation,
+  MessageChat,
+  ModeChat,
+  PieceJointeChat,
+} from '../services/types';
 import { BoutonVoix, type EtatVoix } from '../components/voix/BoutonVoix';
 import {
   FileParole,
@@ -19,6 +25,7 @@ import {
 import {
   BoutonJoindre,
   SelecteurMode,
+  SelecteurStyle,
   VignettesPieces,
   usePiecesJointes,
 } from '../components/ui/composeur';
@@ -214,6 +221,9 @@ export const ChatPage: React.FC = () => {
   const [conserverImages, setConserverImages] = useState(true);
   const captureDispo = useMemo(() => capturePossible(), []);
   const [mode, setMode] = useState<ModeChat>('conversation');
+  // Style de réponse : `auto` par défaut. Le choix explicite prime sur la
+  // détection, et vaut pour la session (réglage de travail, pas de compte).
+  const [style, setStyle] = useState<ChoixStyleChat>('auto');
   const projectIdInitial = useRef<string | null>(null);
   // Garde-fou : l'effet peut être rejoué (StrictMode, navigation) — un seul
   // envoi automatique par clé de navigation.
@@ -573,6 +583,7 @@ export const ChatPage: React.FC = () => {
       piecesJointes: jointes,
       conserverImages,
       mode: modeEnvoi,
+      style,
       onChunk: (morceau) => {
         accumule += morceau;
         setStreamActif(accumule);
@@ -960,6 +971,7 @@ export const ChatPage: React.FC = () => {
             </button>
             <BoutonJoindre onFichiers={(f) => void ajouter(f)} desactive={pieces.length >= 3} />
             <SelecteurMode mode={mode} onMode={setMode} desactive={pieces.length > 0} />
+            <SelecteurStyle style={style} onStyle={setStyle} />
             {recoVocale && (
               <button
                 type="button"
