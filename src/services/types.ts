@@ -318,6 +318,8 @@ export type SavoirRessource = {
   titre: string;
   description: string;
   domaine: SavoirDomaine;
+  /** `culturel` pour les ressources culturelles/linguistiques ; absent = documentaire. */
+  referentiel?: 'documentaire' | 'culturel';
   sousDomaine: string | null;
   pays: string;
   organisme: string;

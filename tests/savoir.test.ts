@@ -229,6 +229,7 @@ describe('Ingestion et recherche', () => {
         url: null,
         niveau: 'C',
         domaine: 'entrepreneuriat',
+        referentiel: 'documentaire',
         pays: 'BJ',
         publication: null,
         verification: null,

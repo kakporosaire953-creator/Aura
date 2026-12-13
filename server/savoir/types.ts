@@ -27,6 +27,17 @@ export type StatutRessource = 'actif' | 'a-verifier' | 'expire' | 'archive';
 
 export type TypeRessource = 'pdf' | 'web' | 'texte' | 'rapport' | 'publication';
 
+/**
+ * À quel référentiel une ressource appartient.
+ *
+ * Deux régimes de vérité qui ne se mélangent pas : un document administratif
+ * se vérifie par sa source et sa date de publication ; une ressource
+ * culturelle ou linguistique se vérifie par sa provenance, sa variante et,
+ * pour une langue, par des locuteurs. Les confondre revenait à citer un
+ * lexique comme une circulaire — ou l'inverse.
+ */
+export type Referentiel = 'documentaire' | 'culturel';
+
 export type LangueRessource = 'fr' | 'en' | 'autre';
 
 export type Ressource = {
@@ -34,6 +45,8 @@ export type Ressource = {
   titre: string;
   description: string;
   domaine: DomaineId;
+  /** Absent sur les ressources importées avant ce champ : traité en `documentaire`. */
+  referentiel?: Referentiel;
   sousDomaine: string | null;
   /** ISO 3166-1 alpha-2 (« BJ »). Le référentiel accepte d'autres pays. */
   pays: string;
@@ -116,6 +129,8 @@ export type JournalSavoir = {
 
 /** Référence réellement transmise au modèle et donc citable. */
 export type ReferenceUtilisee = {
+  /** Référentiel d'origine, pour que l'interface ne mélange pas les régimes. */
+  referentiel?: Referentiel;
   /** Étiquette de citation, ex. « S1 ». */
   etiquette: string;
   ressourceId: string;
@@ -132,3 +147,8 @@ export type ReferenceUtilisee = {
 };
 
 export const estUtilisable = (r: Ressource): boolean => r.statut === 'actif';
+
+/** Référentiel d'une ressource, avec la valeur historique par défaut. */
+export function referentielDe(r: Ressource): Referentiel {
+  return r.referentiel ?? 'documentaire';
+}
