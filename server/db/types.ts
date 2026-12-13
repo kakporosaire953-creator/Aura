@@ -6,6 +6,7 @@
  */
 
 import type { ReferenceUtilisee } from '../savoir/types.js';
+import type { PropositionAction } from '../intelligence/actions.js';
 
 export type Identifiant = string; // id opaque court (chrono + aléatoire)
 
@@ -187,6 +188,11 @@ export type Message = {
     references?: ReferenceUtilisee[];
     /** Avertissements de fiabilité attachés à ces références. */
     avertissementsSavoir?: string[];
+    /**
+     * Action Workspace proposée pour ce tour. Une proposition, jamais une
+     * exécution : elle n'est appliquée qu'après confirmation explicite.
+     */
+    proposition?: PropositionAction;
   } | null;
 };
 
@@ -203,6 +209,8 @@ export type Projet = {
   instructions: string; // instructions spécifiques du projet (contexte)
   cree: string;
   maj: string;
+  /** Idempotence : une proposition confirmée ne crée qu'un projet. */
+  actionId?: string;
 };
 
 /* ── Missions ── */
@@ -230,6 +238,8 @@ export type Mission = {
   notes: string;
   cree: string;
   maj: string;
+  /** Idempotence : une proposition confirmée ne crée qu'une mission. */
+  actionId?: string;
 };
 
 /* ── Mémoire ── */
@@ -309,6 +319,8 @@ export type Creation = {
   versions: VersionCreation[]; // historique des versions, ordre croissant
   cree: string;
   maj: string;
+  /** Idempotence : une proposition confirmée ne crée qu'un brouillon. */
+  actionId?: string;
 };
 
 /* ── Télémétrie technique (sans contenu privé) ── */

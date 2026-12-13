@@ -103,6 +103,16 @@ export const StudioPage: React.FC = () => {
     }
   };
 
+  // Brouillon créé depuis le Chat : aucune version n'existe encore. On
+  // préremplit la demande avec l'instruction d'origine, pour que la première
+  // rédaction coûte un clic — sans jamais générer automatiquement.
+  useEffect(() => {
+    if (active && active.versions.length === 0 && !revision) {
+      setRevision(active.instruction.slice(0, 400));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id]);
+
   const reviser = async () => {
     if (!active || !revision.trim() || enCours) return;
     setEnCours(true);
