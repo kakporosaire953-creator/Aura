@@ -47,7 +47,25 @@ réinitialisation 20 / 10 min, changement de mot de passe 5 / 15 min par compte.
 ## API v1 — `/api/v1`
 
 ### Capacités (publique)
-| GET | `/capabilities` | `comptes`, `persistance`, `assistant{ok,streaming,sortieStructuree}`, `recherche{ok,connecteur}`, `studio`, `images`, `fichiers` |
+| GET | `/capabilities` | `comptes`, `persistance`, `assistant{ok,streaming,sortieStructuree}`, `lectureImages`, `recherche`, `studio`, `images`, `fichiers` |
+
+**Signification exacte des drapeaux** (relevé du 12/12/2026) :
+
+| Drapeau | Vrai signifie | Faux signifie |
+|---|---|---|
+| `assistant.ok` | au moins un moteur texte configuré | aucun moteur : `/chat` répond `502 modele-indisponible` |
+| `assistant.streaming` | le moteur principal sait streamer | réponses en un bloc |
+| `assistant.sortieStructuree` | un moteur sait produire du JSON validé | Studio/Missions retombent sur du texte |
+| `lectureImages.ok` | au moins un moteur lit une image en entrée | un message avec image échoue |
+| `recherche.ok` | un moteur de recherche sourcée est configuré (grounding) | mode Recherche indisponible (`502`) |
+| `studio.ok` | génération de créations possible | Studio indisponible |
+| `images.ok` | `GEMINI_IMAGE_MODEL` est posé et non vide | `POST /images` → `503 modele-indisponible` |
+| `fichiers.ok` | des images jointes peuvent être **lues** (suit `lectureImages`) | pièces jointes inutilisables |
+
+`fichiers` ne signifie **pas** « import PDF/DOCX » : les pièces jointes du Chat
+sont des images transmises avec le message (3 max, 1,8 Mo après compression),
+sans stockage objet. Les formats documentaires existent côté **export**
+(`/creations/:id/export`).
 
 ### Compte
 | GET | `/me` | compte complet (profil contextuel + préférences) |

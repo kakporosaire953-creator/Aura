@@ -17,7 +17,9 @@ de travail numérique, pas un clone de chatbot.
 | Explorer | ⚠️ conditionnel | recherche sourcée réelle (grounding) uniquement si la clé serveur y accède ; sinon **indisponible affichée**, jamais de recherche simulée |
 | AURA Local | ✅ opérationnel | profil pays/ville/langue/devise/fuseau/unités/domaine + préférences de réponse ; utilisé comme préférences, jamais présenté comme faits vérifiés |
 | Voix | ✅ capacités réelles du navigateur | dictation (SpeechRecognition si disponible), lecture (speechSynthesis) ; sinon boutons absents — aucune reconnaissance simulée |
-| Images / fichiers | ❌ non disponible | capacité déclarée `false`, interface ne propose rien |
+| Génération d'images | ⚙️ opt-in | active seulement si `GEMINI_IMAGE_MODEL` est posé ; sinon la palette liste les modèles réellement disponibles sur la clé et le bouton reste inerte |
+| Pièces jointes | ✅ opérationnel (images) | 3 images max par message (PNG/JPEG/WEBP/GIF, 1,8 Mo après compression), envoyées avec le message — **aucun stockage objet** ; lues par un moteur vision. Pas d'import PDF/DOCX dans le Chat |
+| Recherche | ✅ opérationnel | grounding Gemini attaché à toute la conversation hors mode `code` ; sources réelles, repli explicite si le quota tombe |
 
 ## Mode simulation
 

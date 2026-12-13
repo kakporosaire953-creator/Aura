@@ -1,9 +1,13 @@
 # Architecture cible — AURA Workspace
 
-> **Note (2026-11-06)** : la couche IA décrite ici (fournisseur Gemini
-> unique) a été reconstruite en architecture multi-fournisseurs — voir
-> [`AI-MULTI-PROVIDER.md`](./AI-MULTI-PROVIDER.md). Le reste du document
-> reste valide (persistance, routes, frontend).
+> **Note (2026-12-12)** : la couche IA décrite à l'origine (fournisseur Gemini
+> unique) est aujourd'hui une architecture multi-fournisseurs (Gemini, Groq,
+> OpenRouter, mock de test) — voir [`AI-MULTI-PROVIDER.md`](./AI-MULTI-PROVIDER.md).
+> Le schéma ci-dessous a été aligné sur le code : routeur multi-fournisseurs,
+> service central unique, génération d'images séparée (`server/ai/images.ts`,
+> opt-in via `GEMINI_IMAGE_MODEL`) et pièces jointes **dans le message**
+> (aucun stockage objet). Le reste du document reste valide (persistance,
+> routes, frontend).
 
 > Suite à la [proposition technique](000-proposition-technique.md). État
 > implémenté sur la branche `arena/3bf5199b-aura`.
@@ -23,7 +27,8 @@ flowchart TB
         V1["/api/v1 — middlewares : session, auth obligatoire, validation, rate-limit"]
         MET["/api — routes historiques : status, auth, me, chat (compatibilité)"]
         SRV["Services métier : contexte (profil + mémoire + projet)"]
-        IA["Couche IA : registre + routage + repli unique"]
+        IA["Couche IA : service central + registre + routage + repli"]
+        IMG["Génération d'images (opt-in, /api/v1/images)"]
         RECH["Connecteurs de recherche (grounding sourcé)"]
         DB["server/db — entrepôts (isolation par compte, migrations)"]
     end
@@ -34,17 +39,22 @@ flowchart TB
     end
 
     subgraph Fournisseurs["Fournisseurs IA (côté serveur uniquement)"]
-        GEM["Gemini REST (generateContent, SSE, responseSchema, grounding)"]
+        GEM["Gemini REST (generateContent, SSE, responseSchema, grounding, images en entrée)"]
+        GRQ["Groq (API compatible OpenAI, sorties structurées)"]
+        OPR["OpenRouter (API compatible OpenAI, catalogue de modèles)"]
         MOCK["Mock (tests uniquement)"]
     end
 
     SVC -->|cookies HttpOnly| V1
     SVC -->|compat| MET
     V1 --> SRV --> IA
+    V1 --> IMG --> GEM
     V1 --> RECH
     V1 --> DB
     MET --> DB
     IA --> GEM
+    IA --> GRQ
+    IA --> OPR
     IA --> MOCK
     DB --> KV
     DB --> FIC

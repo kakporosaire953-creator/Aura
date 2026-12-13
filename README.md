@@ -23,7 +23,8 @@ réellement** ; ce qui n'existe pas est dit, jamais simulé en silence.
 | Confirmation d'adresse **bloquante** | **Désactivée par défaut** | `AURA_VERIFICATION_EMAIL_OBLIGATOIRE=1` |
 | Application installable (PWA) | **Live** | rien à configurer — HTTPS suffit (section 10) |
 | Panneau d'administration | **Live** (code) | `AURA_ADMIN_EMAILS` côté Vercel (section 4.6) |
-| Génération d'images, pièces jointes | **Non livré** | — (aucune fausse promesse dans l'interface) |
+| Génération d'images | **Live (opt-in)** | `GEMINI_IMAGE_MODEL` = nom exact d'un modèle d'image de la clé ; sans lui la route répond 503 et l'interface liste les modèles disponibles |
+| Pièces jointes (images) | **Live** | rien : elles voyagent dans le message (3 max, 1,8 Mo après compression) et exigent un moteur capable de les lire |
 
 ---
 
@@ -77,8 +78,10 @@ routes concernées répondent `503`. En local, un fichier dans `./data` suffit.
 | `GEMINI_MODEL` (alias `AURA_MODELE`) | Identifiant exact du modèle | `gemini-3.8-flash` |
 | `GEMINI_API_BASE` (alias `AURA_MODELE_URL`) | Base HTTP Gemini | `https://generativelanguage.googleapis.com` |
 | `GEMINI_SEARCH_MODEL` (alias `AURA_MODELE_RECHERCHE`) | Modèle de recherche sourcée | celui du chat |
-| `GROQ_API_KEY` / `GROQ_MODEL` | Fournisseur de secours (gratuit) | — / `llama-3.3-70b-versatile` |
+| `GROQ_API_KEY` / `GROQ_MODEL` | Fournisseur de secours (gratuit) | — / `openai/gpt-oss-120b` (`llama-3.3-70b-versatile` a été retiré par Groq le 16/08/2026) |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | Second secours | — / `openai/gpt-4o-mini` |
+| `GEMINI_IMAGE_MODEL` | Nom exact du modèle d'image (`imagen-…`, `…-image-…`) ; **vide = génération désactivée** | — |
+| `AURA_RECHERCHE_AUTO` | `0` coupe la recherche web automatique en conversation (le mode Recherche la garde) | actif |
 | `AI_DEFAULT_PROVIDER` (alias `AURA_AI_PROVIDER`) | `auto`, `gemini`, `groq`, `openrouter` | `auto` |
 | `AI_FALLBACK_ORDER` | Ordre de repli | `gemini,groq,openrouter` |
 | `AI_MAX_RETRIES` | Tentatives supplémentaires (0–5) | `2` |
